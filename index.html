@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c264c"><title>座標変換 | D-RTK 2</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M6%2010Q20%20-3.5%2034%2010M11%2014Q20%205.7%2029%2014%22%20stroke%3D%22%2353e5e8%22%20stroke-width%3D%222.9%22%2F%3E%0A%3Cpath%20d%3D%22M12%2021a8.5%206%200%200%201%2016%200z%22%20fill%3D%22white%22%20stroke%3D%22white%22%20stroke-width%3D%222.8%22%2F%3E%0A%3Cpath%20d%3D%22M20%2023v12m-3-11L9%2037m14-13%208%2013%22%20stroke%3D%22white%22%20stroke-width%3D%223.2%22%2F%3E%3C%2Fsvg%3E"><style>
+*{box-sizing:border-box}
+:root{--blue:#155ee5;--ink:#122844;--muted:#536983;--line:#dce4ef;--pad:28px;color:var(--ink);background:#f1f5fa;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+body,h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit;background:none;border:0;padding:0}
+button,a,select{touch-action:manipulation;cursor:pointer}
+button,a{color:var(--blue)}
+button,.brand,h2,nav,.heading,.tools,.coordhead,.field,.row,.pole,.output,.number,.manual,#map,footer{display:flex;align-items:center}
+button,#map{justify-content:center;gap:7px;min-height:44px;font-weight:600;font-size:.9rem;border-radius:9px}
+button:active:not(:disabled),#map:active{transform:scale(.98)}
+:focus-visible{outline:3px solid #31a5ff;outline-offset:2px}
+button:disabled,[aria-disabled=true]{cursor:default}
+[hidden]{display:none!important}
+.icon{width:20px;height:20px;flex:none}
+.wrap{width:min(1016px,92%);margin:auto;position:relative}
+header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(108deg,#0c213f 5%,#103364 55%,#124e8a)}
+.chart{position:absolute;width:1000px;top:0;left:calc(50% - 268px);mask-image:linear-gradient(90deg,transparent,#000 34%);pointer-events:none}
+nav,.heading,.coordhead,.pole,.row,.output{justify-content:space-between}
+nav{height:74px;border-bottom:1px solid #c2d8f62b}
+.brand{font:700 1.36rem Arial,sans-serif;letter-spacing:.035em;gap:9px}
+.brand svg{width:35px;height:35px}
+.tools{gap:23px}
+.tools button{color:white;font-size:.93rem;text-shadow:0 1px 3px #11284d}
+.intro{padding:27px 0 80px}
+h1{font-size:2rem;line-height:1.35;letter-spacing:.065em}
+.intro p{margin-top:8px;color:#e0eeff;letter-spacing:.03em}
+.intro span{color:#6be5f0;margin:0 4px}
+main.wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:-49px}
+form,section,dialog{background:white;min-width:0;border-radius:18px;padding:21px var(--pad) var(--pad);box-shadow:0 6px 24px #1533600b,0 1px 4px #15336010}
+form,section{display:flex;flex-direction:column}
+.heading{min-height:44px;margin-bottom:18px}
+h2{font-size:1.25rem;letter-spacing:.035em;gap:10px}
+h2 .icon{width:24px;height:24px;color:var(--blue);stroke-width:2}
+.subtle,.outlabel,.field span,footer{color:var(--muted)}
+.subtle .icon,.link .icon{width:17px;height:17px}
+label,.coordhead b,.outlabel{font-size:.95rem;font-weight:600}
+.select{position:relative;margin-top:8px}
+select,.field,.manual input,#copyValue{height:52px;width:100%;border:1px solid #becde0;border-radius:10px;background:white}
+select{appearance:none;-webkit-appearance:none;padding:0 42px 0 14px;text-overflow:ellipsis;font-weight:500}
+select:invalid{color:var(--muted)}
+select option{color:var(--ink)}
+.select svg{position:absolute;right:14px;top:16px;pointer-events:none}
+.coordhead{margin:13px 0 2px}
+.row{gap:10px;margin-bottom:13px}
+.row label{flex:none;display:flex;align-items:center;gap:10px;font-size:.9rem}
+.row strong{font:700 1.15rem Arial;color:var(--blue);width:17px;text-align:center}
+.field{width:72%;min-width:0;padding:0 14px 0 5px;gap:8px}
+.field:focus-within,select:focus,.manual input:focus{outline:none;box-shadow:0 0 0 3px #1a6fff20;border-color:var(--blue)}
+[aria-invalid=true],.field:has([aria-invalid=true]){border-color:#c23825}
+.field input{min-width:0;width:100%;height:100%;font:600 1.24rem Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:right;outline:none}
+.field input::placeholder{font-weight:400;color:#8294ac}
+.field button{font:500 1.35rem Arial;min-width:41px;min-height:40px;background:#edf4ff;border-radius:7px}
+.field span{margin-left:3px}
+.pole{border-top:1px solid var(--line);padding:18px 0 22px;margin-top:7px;gap:10px}
+.pole .field{width:46%}
+.pole>div:first-child{display:flex;flex-direction:column;align-items:start}
+.pole .link{min-height:34px;margin:0 0 -7px;font-size:.86rem}
+.primary{background:var(--blue);color:#fff;height:54px;font-size:1.075rem;gap:10px;border-radius:11px;box-shadow:0 3px 7px #1657ae26}
+.primary:disabled{background:#416eaf}
+#submit{margin-top:auto}
+#status{color:#536681;font-size:.82rem;font-weight:600;padding:5px 12px;border-radius:15px;background:#edf2f8}
+#status.ok{color:#08705f;background:#dbf7ef}
+#result{outline:none;scroll-margin-top:12px}
+#result .heading{margin-bottom:3px}
+.output{padding:13px 0;border-bottom:1px solid var(--line)}
+.output:nth-child(4){border:none}
+.number{gap:8px;align-items:baseline;margin-top:4px}
+.number span{color:var(--muted);font-size:1.125rem}
+output{font:600 1.68rem/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:#102f58}
+output.empty,.empty+span{color:#8396ad}
+#height:not(.empty){color:var(--blue)}
+.copy{border:1px solid #c5d9fd;background:#f1f6ff;width:45px}
+.copy:disabled{color:#91a4bb;background:#f8fafd;border-color:#e0e7f1}
+.breakdown{background:#f2f6fb;border-radius:11px;padding:13px 16px;margin:4px 0 20px}
+.breakdown div{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.905rem;line-height:1.88}
+.breakdown b{color:#29425f;font-variant-numeric:tabular-nums}
+#map{margin-top:auto;border:1px solid #96b9f5;text-decoration:none;min-height:52px;font-size:1rem}
+#map[aria-disabled=true]{border-color:#d4dfed;color:#71849c;background:#f9fbfe}
+footer.wrap{align-items:flex-start;justify-content:center;gap:7px;font-size:.84rem;padding:22px 0 max(28px,env(safe-area-inset-bottom))}
+footer svg.icon{width:17px;height:17px;margin-top:2px}
+.error,.warn,#fallback{background:#fff5e7;border-radius:10px;padding:12px;color:#864600;font-size:.9rem;margin-bottom:15px}
+#fallback label,#fallback a{display:block;margin:8px 0}
+.manual{gap:8px;margin-bottom:7px}
+.manual input,#copyValue{padding:0 12px;min-width:0;font-size:1rem}
+.manual button{min-width:78px;height:50px}
+dialog{width:min(92vw,510px);max-height:86dvh;color:inherit;border:none;margin:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#071d40a6}
+dialog .heading{margin-bottom:12px}
+dialog .heading button{width:44px;color:var(--muted);margin-right:-10px}
+dialog h3{font-size:1.05rem;margin:18px 0 8px}
+dialog p{color:var(--muted);margin-bottom:10px;line-height:1.7;font-size:.94rem}
+#entries button{display:block;text-align:left;border-top:1px solid var(--line);width:100%;padding:13px 0;border-radius:0;line-height:1.8;color:var(--ink)}
+#entries span{display:block;color:var(--muted);font-weight:400}
+#erase{color:#b63831;margin:12px auto 0}
+#toast{position:fixed;z-index:2;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#122844;color:white;box-shadow:0 4px 12px #1234;border-radius:24px;padding:12px 22px;text-align:center;width:max-content;max-width:92vw;font-size:.94rem}
+@media(hover:hover){.primary:hover{background:#124dc1}.link:hover,.subtle:hover{color:#083ea3;text-decoration:underline}.tools button:hover{color:#83ecff}.copy:enabled:hover,#map[href]:hover,.field button:hover{background:#e2eeff}}
+@media(max-width:970px){
+:root{--pad:22px}.chart{left:calc(50% - 335px)}main.wrap{gap:16px}.field{width:69%}.row label{gap:6px}
+}
+@media(min-width:761px) and (max-width:1100px){.chart{top:19px;width:855px;left:calc(50% - 293px)}}
+@media(max-width:760px){
+:root{--pad:21px}.wrap{width:min(94%,540px)}main.wrap{grid-template-columns:100%;margin-top:-32px}
+nav{height:60px}.brand{font-size:1.14rem;gap:5px}.brand svg{width:29px}
+.tools{gap:16px}.tools button{font-size:.88rem;gap:5px}.tools .icon{width:18px}
+.chart{width:640px;left:calc(50% - 162px);top:29px;mask-image:linear-gradient(90deg,transparent 28%,#000 47%)}
+.intro{padding:21px 0 54px}h1{font-size:1.68rem}.intro p{font-size:.86rem;letter-spacing:0;margin-top:6px}.intro span{margin:0}
+form,section{border-radius:15px;padding-top:13px}.heading{margin-bottom:10px}h2{font-size:1.13rem;gap:8px}h2 .icon{width:22px}
+.row{margin-bottom:11px}.coordhead{margin:7px 0 2px}.pole{padding:14px 0 17px;margin-top:5px}
+footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px}
+}
+@media(max-width:540px){
+.wrap{width:calc(100% - 28px)}.chart{left:auto;right:-198px;width:565px;top:35px}
+.intro{padding-left:4px}.intro p{font-size:.83rem}.field{gap:4px;padding-right:10px}
+}
+@media(max-width:380px){
+:root{--pad:15px}.wrap{width:calc(100% - 20px)}.field input{font-size:1.1rem}
+.row{gap:5px}.row label{font-size:.83rem;gap:3px}.field button{min-width:36px}
+.chart{top:37px;right:-169px;width:490px}.intro p{font-size:.76rem}
+.tools{gap:9px}.number output{font-size:1.42rem}.brand{font-size:1rem}
+}
+</style>
+<meta name="app-revision" content="7882e9239ca73a466e6fbda464298b62ae479d24"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
+<header><svg class="chart" viewBox="0 0 1000 280" aria-hidden="true" fill="none">
+  <defs>
+    <pattern id="net" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" stroke="#90cafa" opacity=".18"/><path d="M0 4V0H4M46 0H50V4M0 46V50H4M46 50H50V46" stroke="#a4dbff" opacity=".54"/></pattern>
+    <linearGradient id="panel" x2=".8" y2="1"><stop stop-color="#53d9ef"/><stop offset="1" stop-color="#256cbc"/></linearGradient>
+    <linearGradient id="body" x2=".8" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#85dbf4"/></linearGradient>
+    <g id="wing"><rect x="19" y="-14" width="46" height="28" rx="2" fill="url(#panel)" stroke="#c0f1ff" stroke-width="1.5"/><path d="M30-14v28m12-28v28m12-28v28M19-5h46M19 5h46" stroke="#123d80" stroke-width="1.6"/></g>
+  </defs>
+  <path fill="url(#net)" d="M0 0h1000v280H0z"/>
+  <g stroke="#419cec" stroke-width=".8" opacity=".48"><path d="M-10 -148C150 -333.3118645342554 205 -58.942031082350574 351 -165.3118645342554S510 -308.9420310823506 650 -228.94203108235058S800 -343.3118645342554 1010 -198.94203108235058" /><path d="M-10 -139C150 -328.7697234956079 205 -46.86619431635534 351 -160.76972349560785S510 -296.86619431635535 650 -216.86619431635535S800 -338.7697234956079 1010 -186.86619431635535" /><path d="M-10 -130C150 -323.7371031362677 205 -34.01889143160296 351 -155.7371031362677S510 -284.018891431603 650 -204.01889143160295S800 -333.7371031362677 1010 -174.01889143160295" stroke-width="1.4"/><path d="M-10 -121C150 -318.1650738308808 205 -20.478505373033343 351 -150.16507383088074S510 -270.47850537303333 650 -190.47850537303333S800 -328.1650738308808 1010 -160.47850537303333" /><path d="M-10 -112C150 -312.0113584754125 205 -6.337539601147423 351 -144.0113584754125S510 -256.3375396011474 650 -176.33753960114743S800 -322.0113584754125 1010 -146.33753960114743" /><path d="M-10 -103C150 -305.24085388995013 205 8.299266525312667 351 -137.24085388995013S510 -241.70073347468733 650 -161.70073347468733S800 -315.24085388995013 1010 -131.70073347468733" /><path d="M-10 -94C150 -297.826063745621 205 23.31707165450056 351 -129.82606374562104S510 -226.68292834549945 650 -146.68292834549945S800 -307.826063745621 1010 -116.68292834549945" /><path d="M-10 -85C150 -289.7474376763471 205 38.59327215934814 351 -121.74743767634706S510 -211.40672784065185 650 -131.40672784065185S800 -299.7474376763471 1010 -101.40672784065187" stroke-width="1.4"/><path d="M-10 -76C150 -280.9936123931756 205 54 351 -112.99361239317562S510 -196 650 -116S800 -290.9936123931756 1010 -86" /><path d="M-10 -67C150 -271.5615518275282 205 69.40672784065187 351 -103.56155182752818S510 -180.59327215934815 650 -100.59327215934813S800 -281.5615518275282 1010 -70.59327215934813" /><path d="M-10 -58C150 -261.45658457498223 205 84.68292834549945 351 -93.4565845749822S510 -165.31707165450055 650 -85.31707165450055S800 -271.45658457498223 1010 -55.31707165450055" /><path d="M-10 -49C150 -250.69233817779298 205 99.70073347468734 351 -82.69233817779298S510 -150.29926652531265 650 -70.29926652531266S800 -260.692338177793 1010 -40.29926652531266" /><path d="M-10 -40C150 -239.2905710566476 205 114.33753960114743 351 -71.2905710566476S510 -135.66246039885257 650 -55.66246039885258S800 -249.2905710566476 1010 -25.66246039885258" stroke-width="1.4"/><path d="M-10 -31C150 -227.2809041644343 205 128.47850537303333 351 -59.28090416443431S510 -121.52149462696667 650 -41.52149462696667S800 -237.2809041644343 1010 -11.521494626966668" /><path d="M-10 -22C150 -214.70045567153633 205 142.01889143160295 351 -46.700455671536325S510 -107.98110856839705 650 -27.98110856839704S800 -224.70045567153633 1010 2.0188914316029596" /><path d="M-10 -13C150 -201.59338318807045 205 154.86619431635535 351 -33.59338318807044S510 -95.13380568364465 650 -15.13380568364466S800 -211.59338318807045 1010 14.86619431635534" /><path d="M-10 -4C150 -188.01033916883554 205 166.94203108235058 351 -20.010339168835536S510 -83.05796891764942 650 -3.0579689176494256S800 -198.01033916883554 1010 26.942031082350574" /><path d="M-10 5C150 -174.0078462174526 205 178.18373623350084 351 -6.007846217452602S510 -71.81626376649918 650 8.183736233500824S800 -184.0078462174526 1010 38.183736233500824" stroke-width="1.4"/><path d="M-10 14C150 -159.64759999405956 205 188.54563843674558 351 8.352400005940446S510 -61.45436156325442 650 18.545638436745577S800 -169.64759999405956 1010 48.54563843674558" /><path d="M-10 23C150 -144.99570832378836 205 197.99999100600158 351 23.00429167621163S510 -52.00000899399843 650 27.999991006001572S800 -154.99570832378836 1010 57.99999100600157" /><path d="M-10 32C150 -130.12187589008673 205 206.53753719869195 351 37.87812410991327S510 -43.462462801308035 650 36.537537198691965S800 -140.12187589008673 1010 66.53753719869196" /><path d="M-10 41C150 -115.09854456804742 205 214.16769880779782 351 52.901455431952584S510 -35.83230119220218 650 44.16769880779782S800 -125.09854456804742 1010 74.16769880779782" /><path d="M-10 50C150 -100 205 220.91838420715567 351 68S510 -29.081615792844325 650 50.918384207155675S800 -110 1010 80.91838420715567" stroke-width="1.4"/><path d="M-10 59C150 -84.90145543195258 205 226.83541976078627 351 83.09854456804742S510 -23.164580239213734 650 56.835419760786266S800 -94.90145543195258 1010 86.83541976078627" /><path d="M-10 68C150 -69.87812410991327 205 231.98161618042462 351 98.12187589008673S510 -18.018383819575384 650 61.981616180424616S800 -79.87812410991327 1010 91.98161618042462" /><path d="M-10 77C150 -55.00429167621163 205 236.4354888527968 351 112.99570832378836S510 -13.564511147203199 650 66.4354888527968S800 -65.00429167621164 1010 96.4354888527968" /><path d="M-10 86C150 -40.352400005940446 205 240.28965820802898 351 127.64759999405956S510 -9.710341791971015 650 70.28965820802898S800 -50.352400005940446 1010 100.28965820802898" /><path d="M-10 95C150 -25.992153782547398 205 243.64896271924928 351 142.0078462174526S510 -6.35103728075071 650 73.64896271924928S800 -35.9921537825474 1010 103.64896271924928" stroke-width="1.4"/><path d="M-10 104C150 -11.989660831164464 205 246.62832297814606 351 156.01033916883554S510 -3.3716770218539427 650 76.62832297814606S800 -21.989660831164464 1010 106.62832297814606" /><path d="M-10 113C150 1.5933831880704403 205 249.35040036269402 351 169.59338318807045S510 -0.6495996373059754 650 79.35040036269402S800 -8.40661681192956 1010 109.35040036269402" /><path d="M-10 122C150 14.700455671536325 205 251.94309799813303 351 182.70045567153633S510 1.9430979981330219 650 81.94309799813303S800 4.700455671536325 1010 111.94309799813303" /><path d="M-10 131C150 27.28090416443431 205 254.53695492531818 351 195.2809041644343S510 4.536954925318189 650 84.53695492531818S800 17.28090416443431 1010 114.53695492531818" /><path d="M-10 140C150 39.2905710566476 205 257.2624865662985 351 207.2905710566476S510 7.262486566298479 650 87.26248656629848S800 29.2905710566476 1010 117.26248656629848" stroke-width="1.4"/><path d="M-10 149C150 50.692338177792976 205 260.24752567109255 351 218.69233817779298S510 10.247525671092525 650 90.24752567109252S800 40.692338177792976 1010 120.24752567109252" /><path d="M-10 158C150 61.4565845749822 205 263.61461791982674 351 229.4565845749822S510 13.614617919826767 650 93.61461791982677S800 51.4565845749822 1010 123.61461791982677" /><path d="M-10 167C150 71.56155182752818 205 267.47852524088205 351 239.56155182752818S510 17.47852524088204 650 97.47852524088204S800 61.56155182752818 1010 127.47852524088204" /><path d="M-10 176C150 80.99361239317562 205 271.94388771114325 351 248.99361239317562S510 21.943887711143233 650 101.94388771114323S800 70.99361239317562 1010 131.94388771114325" /><path d="M-10 185C150 89.74743767634706 205 277.1030916735793 351 257.7474376763471S510 27.103091673579264 650 107.10309167357926S800 79.74743767634706 1010 137.10309167357926" stroke-width="1.4"/><path d="M-10 194C150 97.82606374562104 205 283.0343875060148 351 265.826063745621S510 33.03438750601478 650 113.03438750601478S800 87.82606374562104 1010 143.03438750601478" /><path d="M-10 203C150 105.24085388995013 205 289.8002953886925 351 273.24085388995013S510 39.80029538869253 650 119.80029538869253S800 95.24085388995013 1010 149.80029538869252" /><path d="M-10 212C150 112.0113584754125 205 297.44633155068743 351 280.0113584754125S510 47.446331550687404 650 127.4463315506874S800 102.0113584754125 1010 157.4463315506874" /><path d="M-10 221C150 118.16507383088074 205 306.00008094596427 351 286.1650738308808S510 56.000080945964285 650 136.00008094596427S800 108.16507383088074 1010 166.00008094596427" /><path d="M-10 230C150 123.7371031362677 205 315.4706352518949 351 291.7371031362677S510 65.4706352518949 650 145.47063525189492S800 113.7371031362677 1010 175.47063525189492" stroke-width="1.4"/><path d="M-10 239C150 128.76972349560785 205 325.84840764015877 351 296.7697234956079S510 75.84840764015877 650 155.84840764015877S800 118.76972349560785 1010 185.84840764015877" /><path d="M-10 248C150 133.3118645342554 205 337.1053280937897 351 301.3118645342554S510 87.1053280937897 650 167.1053280937897S800 123.3118645342554 1010 197.1053280937897" /><path d="M-10 257C150 137.4185049506504 205 349.19541529108005 351 305.4185049506504S510 99.19541529108002 650 179.19541529108002S800 127.4185049506504 1010 209.19541529108002" /><path d="M-10 266C150 141.14999446496967 205 362.05571340507765 351 309.14999446496967S510 112.05571340507765 650 192.05571340507765S800 131.14999446496967 1010 222.05571340507765" /><path d="M-10 275C150 144.57130952705862 205 375.6075747328111 351 312.5713095270586S510 125.60757473281112 650 205.60757473281112S800 134.57130952705862 1010 235.60757473281112" stroke-width="1.4"/><path d="M-10 284C150 147.75125196298495 205 389.75826202262294 351 315.75125196298495S510 139.75826202262297 650 219.75826202262297S800 137.75125196298495 1010 249.75826202262297" /><path d="M-10 293C150 150.7616004432927 205 404.40283785462873 351 318.7616004432927S510 154.4028378546287 650 234.4028378546287S800 140.7616004432927 1010 264.40283785462873" /><path d="M-10 302C150 153.67622523788424 205 419.42630258104833 351 321.67622523788424S510 169.42630258104833 650 249.42630258104833S800 143.67622523788424 1010 279.42630258104833" /><path d="M-10 311C150 156.5701771752432 205 434.70593726912784 351 324.5701771752432S510 184.70593726912787 650 264.70593726912784S800 146.5701771752432 1010 294.70593726912784" /><path d="M-10 320C150 159.5187620418483 205 450.11380391275145 351 327.5187620418483S510 200.11380391275148 650 280.11380391275145S800 149.5187620418483 1010 310.11380391275145" stroke-width="1.4"/><path d="M-10 329C150 162.59661183719498 205 465.5193519747364 351 330.596611837195S510 215.51935197473642 650 295.5193519747364S800 152.59661183719498 1010 325.5193519747364" /><path d="M-10 338C150 165.87676433862003 205 480.7920781554743 351 333.87676433862003S510 230.79207815547434 650 310.7920781554743S800 155.87676433862003 1010 340.7920781554743" /><path d="M-10 347C150 169.42976232764104 205 495.8041851991796 351 337.429762327641S510 245.80418519917959 650 325.8041851991796S800 159.42976232764104 1010 355.8041851991796" /></g>
+  <g stroke="#53dce7"><path d="m225 227 138-105 124 70 227-52 146 60" stroke-dasharray="5 6" opacity=".76"/>
+  <g fill="#105093" stroke-width="2"><circle cx="363" cy="122" r="4"/><circle cx="714" cy="140" r="4"/><circle cx="860" cy="200" r="4"/></g>
+  <g transform="translate(487 192)">
+  <circle r="48" stroke-dasharray="3 5" opacity=".7"/><circle r="34" fill="#11cee8" fill-opacity=".16"/><circle r="23" stroke-width="1.6"/><path d="M0-40v27M0 13v27M-40 0h27m26 0h27" stroke-width="1.6"/>
+  <circle r="7" fill="#53f9ec" stroke="#d2fffc" stroke-width="2"/></g></g>
+  <g transform="translate(585 104) rotate(43)">
+    <path d="M-25 0H25" stroke="#c6f9ff" stroke-width="6"/><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+    <rect x="-13" y="-18" width="26" height="36" rx="4" fill="url(#body)"/><path d="M-7-18v-5H7v5M-6 17v5H6v-5" fill="#7aceef"/>
+    <rect x="-9" y="-12" width="18" height="5" rx="1" fill="#1462a8"/><circle cy="6" r="6" stroke="#2772b4" stroke-width="2"/>
+    <path d="M-17 30Q0 11 17 30Z" fill="#d8f7ff" stroke="#e4fcff" stroke-width="2"/>
+    <path d="M0 31v6M-11 44Q0 52 11 44m-29 8q18 14 36 0m-44 9q26 22 52 0" stroke="#5bf6ee" stroke-width="3" stroke-linecap="round"/>
+  </g></svg>
+<div class="wrap"><nav><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 10Q20 -3.5 34 10M11 14Q20 5.7 29 14" stroke="#53e5e8" stroke-width="2.9"/>
+<path d="M12 21a8.5 6 0 0 1 16 0z" fill="white" stroke="white" stroke-width="2.8"/>
+<path d="M20 23v12m-3-11L9 37m14-13 8 13" stroke="white" stroke-width="3.2"/></svg> D-RTK 2</div><div class="tools">
+<button data-open="history"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>履歴</button><button data-open="help"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.6 2.5c-1.3.8-1.6 1.4-1.6 2.5m0 3h.01"/></svg>使い方</button>
+</div></nav>
+<div class="intro"><h1>座標変換</h1><p>平面直角座標・標高 <span>→</span> 緯度・経度・決定標高</p></div>
+</div></header>
+<main class="wrap">
+<form id="form" autocomplete="off" novalidate>
+<div class="heading"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-9M10 14l1-4 8-8 3 3-8 8-4 1Zm7-10 3 3"/></svg>測量座標</h2><button type="button" id="clear" class="subtle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></svg>クリア</button></div>
+<label for="zone">平面直角座標系</label>
+<div class="select"><select id="zone" required><option value="">系番号を選択</option>
+<option value="1">第1系　長崎・鹿児島の一部離島</option><option value="2">第2系　福岡・佐賀・熊本・大分・宮崎・鹿児島の一部</option><option value="3">第3系　山口・島根・広島</option><option value="4">第4系　香川・愛媛・徳島・高知</option><option value="5">第5系　兵庫・鳥取・岡山</option><option value="6">第6系　京都・大阪・福井・滋賀・三重・奈良・和歌山</option><option value="7">第7系　石川・富山・岐阜・愛知</option><option value="8">第8系　新潟・長野・山梨・静岡</option><option value="9">第9系　東京・福島・栃木・茨城・埼玉・千葉・群馬・神奈川</option><option value="10">第10系　青森・秋田・山形・岩手・宮城</option><option value="11">第11系　北海道西部（小樽・函館など）</option><option value="12">第12系　北海道中央部（札幌・旭川など）</option><option value="13">第13系　北海道東部（帯広・釧路など）</option><option value="14">第14系　東京都（小笠原諸島の一部）</option><option value="15">第15系　沖縄県（沖縄本島など）</option><option value="16">第16系　沖縄県（宮古・八重山など）</option><option value="17">第17系　沖縄県（大東諸島など）</option><option value="18">第18系　東京都（沖ノ鳥島など）</option><option value="19">第19系　東京都（南鳥島など）</option>
+</select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+<div class="coordhead"><b>座標値</b><button type="button" id="swap" class="link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4L3 8m14-4v16l4-4"/></svg>XとYを入れ替え</button></div>
+<div class="row">
+    <label for="x"><strong>X</strong>北方向</label>
+    <div class="field"><button type="button" data-sign="x" aria-label="Xの符号を切り替え">±</button>
+    <input id="x" type="text" inputmode="decimal" placeholder="0.000" maxlength="22" enterkeyhint="next"><span>m</span></div>
+  </div><div class="row">
+    <label for="y"><strong>Y</strong>東方向</label>
+    <div class="field"><button type="button" data-sign="y" aria-label="Yの符号を切り替え">±</button>
+    <input id="y" type="text" inputmode="decimal" placeholder="0.000" maxlength="22" enterkeyhint="next"><span>m</span></div>
+  </div><div class="row">
+    <label for="z"><strong>Z</strong>標高</label>
+    <div class="field"><button type="button" data-sign="z" aria-label="Zの符号を切り替え">±</button>
+    <input id="z" type="text" inputmode="decimal" placeholder="0.000" maxlength="22" enterkeyhint="next"><span>m</span></div>
+  </div>
+<div class="pole"><div><label for="antenna">ポール高</label><button type="button" id="standard" class="link">専用ポール</button></div>
+<div class="field"><input id="antenna" type="text" inputmode="decimal" maxlength="10" value="1.803" enterkeyhint="done"><span>m</span></div></div>
+<p class="error" id="error" role="alert" hidden></p>
+<button class="primary" id="submit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></svg><span>変換する</span></button>
+</form>
+<section id="result" tabindex="-1" aria-label="変換結果">
+<div class="heading"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5m-3 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>変換結果</h2><span id="status" role="status">未変換</span></div>
+<div class="output"><div><div class="outlabel" id="latlabel">緯度</div>
+    <div class="number"><output id="lat" aria-labelledby="latlabel">—</output><span>°</span></div></div>
+    <button class="copy" data-copy="lat" aria-label="緯度をコピー" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16q-1 0-1-2V4q0-2 2-2h10q2 0 2 2"/></svg></button></div><div class="output"><div><div class="outlabel" id="lonlabel">経度</div>
+    <div class="number"><output id="lon" aria-labelledby="lonlabel">—</output><span>°</span></div></div>
+    <button class="copy" data-copy="lon" aria-label="経度をコピー" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16q-1 0-1-2V4q0-2 2-2h10q2 0 2 2"/></svg></button></div><div class="output"><div><div class="outlabel" id="heightlabel">決定標高</div>
+    <div class="number"><output id="height" aria-labelledby="heightlabel">—</output><span>m</span></div></div>
+    <button class="copy" data-copy="height" aria-label="決定標高をコピー" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16q-1 0-1-2V4q0-2 2-2h10q2 0 2 2"/></svg></button></div>
+<div id="fallback" hidden>
+<p id="reason"></p>
+<a id="lookup" rel="noreferrer" target="_blank">国土地理院で値を確認</a>
+<label for="manual">ジオイド高（m）</label>
+<div class="manual"><input id="manual" inputmode="decimal" placeholder="ジオイド高" autocomplete="off"><button class="primary" id="apply">反映</button></div>
+<small>表示された「geoidHeight」の値を入力してください。</small>
+</div>
+<div class="breakdown">
+<div><span>入力標高</span><b id="elevation">—</b></div>
+<div><span>＋ ポール高</span><b id="poleHeight">—</b></div>
+<div><span>＋ ジオイド高</span><b id="geoid">—</b></div>
+</div>
+<p class="warn" id="warning" hidden></p>
+<a id="map" target="_blank" rel="noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>地理院地図で位置を確認</a>
+</section>
+</main>
+<footer class="wrap"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.1"/></svg><span>基準面補正量は加算しません。ジオイド高の取得時に緯度・経度を国土地理院へ送信します。</span></footer>
+<dialog id="help">
+<div class="heading"><h2>使い方</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<h3>測量成果を確認する</h3>
+<p>成果表の系番号を選び、X（北方向）、Y（東方向）、Z（標高）をメートルで入力します。マイナスは「±」で切り替えられます。地域名は目安です。<a target="_blank" rel="noreferrer" href="https://www.gsi.go.jp/LAW/heimencho.html">国土地理院の適用区域表</a>で確認できます。</p>
+<p>世界測地系（JGD2024）の平面直角座標と改定後の標高を使用してください。旧日本測地系や任意座標、旧標高の変換、セミ・ダイナミック補正は行いません。</p>
+<h3>ポール高を合わせる</h3>
+<p>専用ポールは1.803 mが初期値です。別のポールや三脚では、設置に合わせて測点からアンテナ上端までの実測値に変更してください。「専用ポール」で初期値に戻せます。</p>
+<h3>変換して送信機に転記する</h3>
+<p>「変換する」を押し、地図の中心が現場と一致するか確認します。各数値の横のボタンで、単位を除いた数値だけをコピーできます。緯度・経度は十進度です。</p>
+<p>決定標高 ＝ 入力標高 ＋ ポール高 ＋ ジオイド高。基準面補正量は加算しません。</p>
+<p>独自の高さの基準を使う一部の離島では、補正を含む楕円体高と差が生じます。<a href="https://www.gsi.go.jp/sokuchikijun/hyoko2024rev.html" target="_blank" rel="noreferrer">国土地理院の適用範囲</a>をご確認ください。</p>
+<p>参考サイトと同じく、Phantom 4 RTKでポール高を別入力しない場合の「海抜」欄を想定しています。機器の設定を確認し、ポール高の二重加算にご注意ください。</p>
+<p><a href="https://3d-survey.net/p4rxyz" target="_blank" rel="noreferrer">参考サイト</a>　<a href="https://vldb.gsi.go.jp/sokuchi/surveycalc/api_help.html" target="_blank" rel="noreferrer">国土地理院 測量計算API</a></p>
+<h3>通信と保存</h3>
+<p>ジオイド2024の自動取得には通信が必要です。手入力での計算もできます。座標を変更すると以前の結果は消えます。直近10件の変換履歴と最後に使用した系番号はこのブラウザに保存します。</p>
+</dialog>
+<dialog id="history"><div class="heading"><h2>変換履歴</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<p>このブラウザの直近10件です。タップすると入力値を復元します。</p>
+<div id="entries"></div><button id="erase" class="link">履歴をすべて削除</button></dialog>
+<dialog id="copyDialog"><div class="heading"><h2>数値をコピー</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p>数値を長押ししてコピーしてください。</p><input id="copyValue" readonly aria-label="コピーする数値"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>function convert(zone,x,y) {
+  const origins=[null,[33,129.5],[33,131],[36,132+1/6],[33,133.5],[36,134+1/3],
+    [36,136],[36,137+1/6],[36,138.5],[36,139+5/6],[40,140+5/6],[44,140.25],
+    [44,142.25],[44,144.25],[26,142],[26,127.5],[26,124],[26,131],[20,136],[26,154]];
+  const {sin,cos,sinh,cosh,atan,atan2,asin,tan,PI}=Math;
+  const rad=PI/180, [lat0,lon0]=origins[zone], phi=lat0*rad;
+  const n=1/(2*298.257222101-1), b=n*n, c=b*n, d=c*n, e=d*n;
+  const scale=0.9999*6378137/(1+n), A=scale*(1+b/4+d/64);
+  const meridian=[-1.5*(n-c/8-e/64),15/16*(b-d/4),-35/48*(c-5*e/16),315*d/512,-693*e/1280];
+  const beta=[n/2-2*b/3+37*c/96-d/360-81*e/512,b/48+c/15-437*d/1440+46*e/105,
+    17*c/480-37*d/840-209*e/4480,4397*d/161280-11*e/504,4583*e/161280];
+  const delta=[-2*b/3-2*c/3+4*d/9+2*e/9,b/3-4*c/15-23*d/45+68*e/45,
+    2*c/5-24*d/35-46*e/35,83*d/126-80*e/63,52*e/45];
+  const series=(coeff,f)=>coeff.reduce((s,k,i)=>s+k*f(2*(i+1)),0);
+  const xi=phi+(x+scale*series(meridian,j=>sin(j*phi)))/A, eta=y/A;
+  const u=xi-series(beta,j=>sin(j*xi)*cosh(j*eta));
+  const v=eta-series(beta,j=>cos(j*xi)*sinh(j*eta));
+  const chi=asin(sin(u)/cosh(v));
+  return {lat:atan(((1+n)/(1-n))**2*tan(chi+series(delta,j=>sin(j*chi))))/rad,
+    lon:lon0+atan2(sinh(v),cos(u))/rad};
+}
+function gsiUrl(lat,lon){
+  return 'https://vldb.gsi.go.jp/sokuchi/surveycalc/geoid/calcgh/cgi/geoidcalc.pl?outputType=json&latitude='+lat+'&longitude='+lon;
+}
+(function app(){
+  const $=id=>document.getElementById(id);
+  const all=q=>Array.from(document.querySelectorAll(q));
+  const form=$('form'), ids=['zone','x','y','z','antenna'], result=$('result');
+  const key='drtk2.v1';
+  let active=null, list=[], timer;
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(saved?.zone>=1&&saved.zone<=19) $('zone').value=saved.zone;
+    if(Array.isArray(saved?.items)) list=saved.items.slice(0,10);
+  }catch{}
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify({zone:$('zone').value,items:list}));}catch{}
+  }
+  function toast(text){
+    $('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);
+    timer=setTimeout(()=>$('toast').hidden=true,2100);
+  }
+  function showStatus(text,done=false){
+    $('status').textContent=text;
+    $('status').classList.toggle('ok',done);
+  }
+  function output(id,text){
+    $(id).textContent=text||'—';
+    $(id).classList.toggle('empty',!text);
+    document.querySelector('[data-copy="'+id+'"]').disabled=!text;
+  }
+  function busy(isBusy){
+    $('submit').disabled=isBusy;
+    $('submit').querySelector('span').textContent=isBusy?'取得中…':'変換する';
+  }
+  function reset(){
+    active?.controller.abort();
+    active=null;
+    busy(false);
+    all('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+    ['error','warning','fallback'].forEach(id=>$(id).hidden=true);
+    $('manual').value='';
+    ['lat','lon','height'].forEach(id=>output(id,''));
+    ['elevation','geoid','poleHeight'].forEach(id=>$(id).textContent='—');
+    $('map').removeAttribute('href');$('map').setAttribute('aria-disabled','true');
+    showStatus('未変換');
+  }
+  reset();
+  form.oninput=reset;
+  $('zone').onchange=reset;
+  function normalize(str){
+    return str.normalize('NFKC').trim().replace(/[−ー‐―–]/g,'-');
+  }
+  function value(str){
+    const s=normalize(str);
+    if(!/^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(s))return NaN;
+    return Number(s.replaceAll(',',''));
+  }
+  all('[data-sign]').forEach(b=>b.onclick=()=>{
+    const el=$(b.dataset.sign), s=normalize(el.value);
+    el.value=s.startsWith('-')?s.slice(1):'-'+s.replace(/^\+/,'');
+    reset();el.focus();el.setSelectionRange(el.value.length,el.value.length);
+  });
+  $('swap').onclick=()=>{
+    if(!$('x').value&&!$('y').value){$('x').focus();return;}
+    [$('x').value,$('y').value]=[$('y').value,$('x').value];reset();toast('XとYを入れ替えました');
+  };
+  $('standard').onclick=()=>{$('antenna').value='1.803';reset();toast('ポール高を1.803 mに設定しました')};
+  $('clear').onclick=()=>{form.reset();reset();toast('入力をクリアしました')};
+  function fail(id,msg){
+    $(id).setAttribute('aria-invalid','true');
+    $('error').textContent=msg;$('error').hidden=false;$(id).focus();
+  }
+  function finish(item,g,manual=false){
+    const height=item.z+item.antenna+g;
+    $('geoid').textContent=g.toFixed(4)+' m';
+    output('height',(Math.round((height+1e-10)*1000)/1000).toFixed(3));
+    $('fallback').hidden=true;
+    showStatus(manual?'手入力で変換済み':'変換済み',true);
+    const fields=ids.map(id=>item[id]);
+    list=[{fields,time:Date.now()},...list.filter(v=>String(v.fields)!==String(fields))].slice(0,10);
+    save();
+  }
+  function reveal(){
+    if(matchMedia('(max-width:760px)').matches){
+      result.focus({preventScroll:true});
+      result.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+  }
+  form.onsubmit=async e=>{
+    e.preventDefault();reset();
+    const [zone,x,y,z,antenna]=ids.map(id=>value($(id).value));
+    if(!(zone>=1&&zone<=19))return fail('zone','成果表の系番号を選択してください。');
+    for(const [id,label,max] of [['x','X',1000000],['y','Y',500000],['z','標高',10000],['antenna','ポール高',100]]){
+      const v=value($(id).value);
+      if(!Number.isFinite(v))return fail(id,label+'を数値で入力してください。');
+      if(Math.abs(v)>max||(id==='antenna'&&v<0))return fail(id,label+'の入力値と単位（m）を確認してください。');
+    }
+    const coords=convert(zone,x,y);
+    const lat=coords.lat.toFixed(8),lon=coords.lon.toFixed(8);
+    if(+lat<15||+lat>55||+lon<120||+lon>160)return fail('x','日本周辺の座標範囲外です。系番号とX・Yを確認してください。');
+    const controller=new AbortController();
+    const item=active={zone,x,y,z,antenna,controller};
+    document.activeElement.blur();
+    $('elevation').textContent=z.toFixed(3)+' m';
+    $('poleHeight').textContent=antenna.toFixed(3)+' m';
+    output('lat',lat);output('lon',lon);
+    $('map').href='https://maps.gsi.go.jp/#17/'+lat+'/'+lon+'/&base=std&ls=std&disp=1&vs=c1j0h0k0l0u0t0z0r0s0m0f1';
+    $('map').removeAttribute('aria-disabled');
+    if(Math.abs(y)>130000||Math.abs(x)>400000){
+      $('warning').textContent='原点から離れています。系番号とX・Yの順番を地図で確認してください。';
+      $('warning').hidden=false;
+    }
+    busy(true);showStatus('高さを取得中');reveal();
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    try{
+      const r=await fetch('https://drtk2-field-xyz.quick-drake-1524.chatgpt.site/api/geoid',{method:'POST',headers:{'Content-Type':'application/json','X-App-Revision':document.querySelector('meta[name=app-revision]')?.content||'local'},body:JSON.stringify({lat:+lat,lon:+lon}),signal:controller.signal});
+      if(!r.ok)throw Error();
+      const {g}=await r.json();
+      if(!Number.isFinite(g)||Math.abs(g)>110)throw Error();
+      if(item===active)finish(item,g);
+    }catch{
+      if(item!==active)return;
+      showStatus('高さ未取得');
+      $('reason').textContent='ジオイド高を取得できませんでした。再度変換するか、下欄にジオイド高を入力してください。';
+      $('lookup').href=gsiUrl(lat,lon);
+      $('fallback').hidden=false;
+    }finally{
+      clearTimeout(timeout);
+      if(item===active)busy(false);
+    }
+  };
+  $('apply').onclick=()=>{
+    const g=value($('manual').value);
+    if(!Number.isFinite(g)||Math.abs(g)>110){$('manual').focus();toast('ジオイド高を確認してください');return;}
+    if(active){finish(active,g,true);reveal()}
+  };
+  $('manual').onkeydown=e=>{if(e.key==='Enter')$('apply').click()};
+  all('[data-copy]').forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.copy, s=$(id).textContent;
+    try{
+      await navigator.clipboard.writeText(s);
+      toast($(id+'label').textContent+'をコピーしました');
+    }catch{
+      $('copyValue').value=s;$('copyDialog').showModal();$('copyValue').select();
+    }
+  });
+  all('dialog').forEach(dialog=>{
+    dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+    dialog.onclick=e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()};
+  });
+  function renderHistory(){
+    const el=$('entries');el.replaceChildren();$('erase').hidden=!list.length;
+    if(!list.length)el.textContent='履歴はありません。';
+    list.forEach(({fields,time})=>{
+      const b=document.createElement('button'),lines=document.createElement('span');
+      const [zone,x,y,z,a]=fields;
+      b.textContent='第'+zone+'系　'+new Date(time).toLocaleString('ja-JP');
+      lines.textContent='X '+x+'　Y '+y+'　標高 '+z+' m　ポール高 '+a+' m';
+      b.append(lines);el.append(b);
+      b.onclick=()=>{
+        reset();
+        ids.forEach((id,i)=>$(id).value=fields[i]);
+        $('history').close();form.scrollIntoView({block:'center'});toast('入力を復元しました');
+      };
+    });
+  }
+  all('[data-open]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.open==='history')renderHistory();
+    $(b.dataset.open).showModal();
+  });
+  $('erase').onclick=()=>{
+    if(confirm('この端末の変換履歴をすべて削除しますか？')){list=[];save();renderHistory()}
+  };
+})();</script>
+<script>(function syncPages(base,meta) {
+  const revision=doc=>doc.querySelector('meta[name=app-revision]')?.content;
+  let modified=false, busy=false, last=0;
+  document.addEventListener('input',()=>modified=true,true);
+  document.addEventListener('click',e=>{
+    if(e.target.closest('form,#history,#fallback'))modified=true;
+  },true);
+  function describe(){
+    const el=document.createElement('p');
+    el.style.cssText='font-size:14px;margin-top:18px';
+    el.textContent='アプリの版　'+revision(document).slice(0,8);
+    document.querySelector('#help')?.append(el);
+  }
+  function show(page){
+    const script=page.querySelector('script');
+    const run=document.createElement('script');
+    run.textContent=script.textContent.replaceAll("fetch('/api/","fetch('"+base+"api/");
+    script.remove();
+    page.head.insertAdjacentHTML('beforeend',meta);
+    document.head.replaceChildren(...page.head.childNodes);
+    document.body.replaceChildren(...page.body.childNodes);
+    document.body.append(run);
+    modified=false;
+    describe();
+  }
+  async function refresh(){
+    if(document.hidden || busy || Date.now()-last<45000)return;
+    last=Date.now();busy=true;
+    try{
+      const current=revision(document);
+      const r=await fetch(base+'pages.json?current='+current,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+      if(!r.ok)return;
+      const {sha,html}=await r.json();
+      if(sha===current||!html||!/^[a-f0-9]{40}$/.test(sha))return;
+      const page=new DOMParser().parseFromString(html,'text/html');
+      if(revision(page)!==sha||!page.querySelector('#form')||page.scripts.length!==1||page.scripts[0].src)return;
+      if(!modified&&!document.querySelector('dialog[open],input:focus')&&!['x','y','z'].some(id=>document.getElementById(id)?.value))return show(page);
+      let update=document.querySelector('#reload-release');
+      if(!update){
+        update=document.createElement('button');
+        update.type='button';update.id='reload-release';
+        update.textContent='新版に更新（入力を消去）';
+        update.style.cssText='padding:10px 14px;background:#13499a;color:white;margin:12px auto';
+        document.body.append(update);
+      }
+      update.onclick=()=>show(page);
+    }catch{/* The embedded release remains available if the network is down. */}
+    finally{busy=false;}
+  }
+  describe();
+  document.addEventListener('visibilitychange',refresh);
+  setInterval(refresh,120000);
+  refresh();
+})("https://drtk2-field-xyz.quick-drake-1524.chatgpt.site/","<meta name=\"referrer\" content=\"no-referrer\"><link rel=\"canonical\" href=\"https://ksokuryou113-cmd.github.io/drtk2/\">");</script></body></html>
