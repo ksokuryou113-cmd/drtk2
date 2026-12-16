@@ -61,7 +61,30 @@ select option{color:var(--ink)}
 .pole .link{min-height:34px;margin:0 0 -7px;font-size:.86rem}
 .primary{background:var(--blue);color:#fff;height:54px;font-size:1.075rem;gap:10px;border-radius:11px;box-shadow:0 3px 7px #1657ae26}
 .primary:disabled{background:#416eaf}
-#submit{margin-top:auto}
+.actions,.submitRow,.transfer,.datums{display:flex;gap:12px}
+.actions button{gap:4px}
+.actions .icon{width:17px}
+#count{background:#e8f1ff;padding:1px 6px;border-radius:20px;font-size:.78rem}
+.datums{background:#edf2fa;padding:4px;border-radius:12px;gap:4px}
+.datums button{flex:1;color:var(--muted);font:700 1rem Arial,sans-serif}
+.datums [aria-selected=true]{background:white;color:#124fc7;box-shadow:0 1px 5px #10336426;border:1px solid #c9dbf7}
+#datumNote,#loaded{color:var(--muted);font-size:.83rem;margin:8px 0 14px}
+#loaded{color:#124fc7;font-weight:600;overflow-wrap:anywhere}
+.submitRow{margin-top:auto;gap:10px}
+#register,.transfer button{border:1px solid #adc7f6;background:#f5f9ff}
+#register{width:39%;font-size:.96rem}
+#submit,.transfer button{flex:1}
+.plain{border:1px solid #becde0;border-radius:10px;padding:0 12px;width:100%;height:48px;margin:6px 0 14px}
+#saveName{width:100%}
+#nameError,#fileStatus{color:#98400a}
+#pointPreview,.pointRow span{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pointRow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.pointRow button:first-child{display:block;flex:1;min-width:0;text-align:left;padding:12px 0;overflow-wrap:anywhere;font-size:1rem}
+.pointRow span{display:block;color:var(--muted);font-size:.84rem;font-weight:400;line-height:1.65;margin-top:4px}
+.pointRow button:last-child{color:#ac392f;min-width:44px}
+.transfer{margin-top:12px}
+.transfer button:disabled{color:#72859f;background:white;border-color:var(--line)}
+@media(max-width:380px){.actions{gap:8px}.actions button,#register,#submit{font-size:.86rem}.actions .icon,#register .icon{display:none}#form h2{font-size:1rem;gap:4px}}
 #status{color:#536681;font-size:.82rem;font-weight:600;padding:5px 12px;border-radius:15px;background:#edf2f8}
 #status.ok{color:#08705f;background:#dbf7ef}
 #result{outline:none;scroll-margin-top:12px}
@@ -123,7 +146,7 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 .tools{gap:9px}.number output{font-size:1.42rem}.brand{font-size:1rem}
 }
 </style>
-<meta name="app-revision" content="7882e9239ca73a466e6fbda464298b62ae479d24"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
+<meta name="app-revision" content="9cea79a08682d924226ebb2db19b4773a802836b"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
 <header><svg class="chart" viewBox="0 0 1000 280" aria-hidden="true" fill="none">
   <defs>
     <pattern id="net" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" stroke="#90cafa" opacity=".18"/><path d="M0 4V0H4M46 0H50V4M0 46V50H4M46 50H50V46" stroke="#a4dbff" opacity=".54"/></pattern>
@@ -155,7 +178,14 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 </div></header>
 <main class="wrap">
 <form id="form" autocomplete="off" novalidate>
-<div class="heading"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-9M10 14l1-4 8-8 3 3-8 8-4 1Zm7-10 3 3"/></svg>測量座標</h2><button type="button" id="clear" class="subtle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></svg>クリア</button></div>
+<div class="heading"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-9M10 14l1-4 8-8 3 3-8 8-4 1Zm7-10 3 3"/></svg>測量座標</h2><div class="actions"><button type="button" data-open="points"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>登録点<span id="count">0</span></button><button type="button" id="clear" class="subtle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></svg>クリア</button></div></div>
+<div class="datums" role="tablist" aria-label="測地系">
+<button type="button" role="tab" id="JGD2024" aria-controls="survey" aria-selected="true">JGD2024</button>
+<button type="button" role="tab" id="JGD2011" aria-controls="survey" aria-selected="false" tabindex="-1">JGD2011</button>
+</div>
+<div role="tabpanel" id="survey" aria-labelledby="JGD2024">
+<p id="datumNote" role="status">測地成果2024の標高を入力してください。</p>
+<p id="loaded" hidden></p>
 <label for="zone">平面直角座標系</label>
 <div class="select"><select id="zone" required><option value="">系番号を選択</option>
 <option value="1">第1系　長崎・鹿児島の一部離島</option><option value="2">第2系　福岡・佐賀・熊本・大分・宮崎・鹿児島の一部</option><option value="3">第3系　山口・島根・広島</option><option value="4">第4系　香川・愛媛・徳島・高知</option><option value="5">第5系　兵庫・鳥取・岡山</option><option value="6">第6系　京都・大阪・福井・滋賀・三重・奈良・和歌山</option><option value="7">第7系　石川・富山・岐阜・愛知</option><option value="8">第8系　新潟・長野・山梨・静岡</option><option value="9">第9系　東京・福島・栃木・茨城・埼玉・千葉・群馬・神奈川</option><option value="10">第10系　青森・秋田・山形・岩手・宮城</option><option value="11">第11系　北海道西部（小樽・函館など）</option><option value="12">第12系　北海道中央部（札幌・旭川など）</option><option value="13">第13系　北海道東部（帯広・釧路など）</option><option value="14">第14系　東京都（小笠原諸島の一部）</option><option value="15">第15系　沖縄県（沖縄本島など）</option><option value="16">第16系　沖縄県（宮古・八重山など）</option><option value="17">第17系　沖縄県（大東諸島など）</option><option value="18">第18系　東京都（沖ノ鳥島など）</option><option value="19">第19系　東京都（南鳥島など）</option>
@@ -176,8 +206,9 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
   </div>
 <div class="pole"><div><label for="antenna">ポール高</label><button type="button" id="standard" class="link">専用ポール</button></div>
 <div class="field"><input id="antenna" type="text" inputmode="decimal" maxlength="10" value="1.803" enterkeyhint="done"><span>m</span></div></div>
+</div>
 <p class="error" id="error" role="alert" hidden></p>
-<button class="primary" id="submit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></svg><span>変換する</span></button>
+<div class="submitRow"><button type="button" id="register"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>点を登録</button><button class="primary" id="submit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.1m3.9 0h.1m3.9 0h.1M8 17h.1m3.9 0h.1m3.9 0h.1"/></svg><span>変換する</span></button></div>
 </form>
 <section id="result" tabindex="-1" aria-label="変換結果">
 <div class="heading"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5m-3 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>変換結果</h2><span id="status" role="status">未変換</span></div>
@@ -196,6 +227,7 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <small>表示された「geoidHeight」の値を入力してください。</small>
 </div>
 <div class="breakdown">
+<div><span>測地系</span><b id="datumLabel">JGD2024</b></div>
 <div><span>入力標高</span><b id="elevation">—</b></div>
 <div><span>＋ ポール高</span><b id="poleHeight">—</b></div>
 <div><span>＋ ジオイド高</span><b id="geoid">—</b></div>
@@ -209,7 +241,11 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <div class="heading"><h2>使い方</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <h3>測量成果を確認する</h3>
 <p>成果表の系番号を選び、X（北方向）、Y（東方向）、Z（標高）をメートルで入力します。マイナスは「±」で切り替えられます。地域名は目安です。<a target="_blank" rel="noreferrer" href="https://www.gsi.go.jp/LAW/heimencho.html">国土地理院の適用区域表</a>で確認できます。</p>
-<p>世界測地系（JGD2024）の平面直角座標と改定後の標高を使用してください。旧日本測地系や任意座標、旧標高の変換、セミ・ダイナミック補正は行いません。</p>
+<p>成果表に合わせて測地系を選びます。JGD2024は改定後の標高と「ジオイド2024日本とその周辺」、JGD2011は改定前の標高と「日本のジオイド2011（Ver.2.2）」を使います。同じ系番号とX・Yなら緯度・経度は共通です。タブを切り替えても入力標高は換算されません。</p>
+<p>旧日本測地系（東京測地系）や任意座標には対応していません。セミ・ダイナミック補正は行いません。</p>
+<h3>測点を事前に登録する</h3>
+<p>座標とポール高を入力し、「点を登録」で名前を付けます。変換前でも保存できます。「登録点」で測点を選ぶと、測地系とポール高も復元します。設置時に値を確認し、「変換する」を押してください。同じ測地系・点名で再登録すると確認後に更新できます。</p>
+<p>別の端末に移すには「登録点」で書き出したファイルを送り、移動先で読み込みます。ファイルには座標が含まれるため、取り扱いにご注意ください。</p>
 <h3>ポール高を合わせる</h3>
 <p>専用ポールは1.803 mが初期値です。別のポールや三脚では、設置に合わせて測点からアンテナ上端までの実測値に変更してください。「専用ポール」で初期値に戻せます。</p>
 <h3>変換して送信機に転記する</h3>
@@ -219,7 +255,23 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <p>参考サイトと同じく、Phantom 4 RTKでポール高を別入力しない場合の「海抜」欄を想定しています。機器の設定を確認し、ポール高の二重加算にご注意ください。</p>
 <p><a href="https://3d-survey.net/p4rxyz" target="_blank" rel="noreferrer">参考サイト</a>　<a href="https://vldb.gsi.go.jp/sokuchi/surveycalc/api_help.html" target="_blank" rel="noreferrer">国土地理院 測量計算API</a></p>
 <h3>通信と保存</h3>
-<p>ジオイド2024の自動取得には通信が必要です。手入力での計算もできます。座標を変更すると以前の結果は消えます。直近10件の変換履歴と最後に使用した系番号はこのブラウザに保存します。</p>
+<p>ジオイド高の取得には通信が必要です。国土地理院の2011年版APIは期間限定です。取得できない場合は選択したモデルのジオイド高を手入力できます。登録点と直近10件の変換履歴はこのブラウザに保存され、サイトデータを消去すると失われます。</p>
+</dialog>
+<dialog id="points" aria-labelledby="pointsTitle">
+<div class="heading"><h2 id="pointsTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>登録点</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<p>このブラウザに保存した測点です。点名をタップすると入力欄に反映します。</p>
+<input type="search" id="searchPoint" class="plain" placeholder="点名で検索" aria-label="点名で検索" autocomplete="off">
+<div id="pointList"></div>
+<p id="fileStatus" role="status" hidden></p>
+<div class="transfer"><button id="exportPoints">書き出し</button><button id="importPoints">ファイルを読み込む</button></div>
+<input id="pointFile" type="file" accept=".json,application/json" hidden>
+</dialog>
+<dialog id="savePoint" aria-labelledby="saveTitle">
+<div class="heading"><h2 id="saveTitle">測点の登録</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<p id="pointPreview"></p><label for="pointName">点名</label>
+<input type="text" id="pointName" class="plain" maxlength="60" autocomplete="off" placeholder="例　現場A・基準点01" autofocus>
+<p id="nameError" role="alert" hidden></p>
+<button id="saveName" class="primary">この端末に保存</button>
 </dialog>
 <dialog id="history"><div class="heading"><h2>変換履歴</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <p>このブラウザの直近10件です。タップすると入力値を復元します。</p>
@@ -247,22 +299,25 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
   return {lat:atan(((1+n)/(1-n))**2*tan(chi+series(delta,j=>sin(j*chi))))/rad,
     lon:lon0+atan2(sinh(v),cos(u))/rad};
 }
-function gsiUrl(lat,lon){
-  return 'https://vldb.gsi.go.jp/sokuchi/surveycalc/geoid/calcgh/cgi/geoidcalc.pl?outputType=json&latitude='+lat+'&longitude='+lon;
+function gsiUrl(lat,lon,datum){
+  const path=datum==='JGD2011'?'calcgh2011':'calcgh';
+  return 'https://vldb.gsi.go.jp/sokuchi/surveycalc/geoid/'+path+'/cgi/geoidcalc.pl?outputType=json&latitude='+lat+'&longitude='+lon;
 }
 (function app(){
   const $=id=>document.getElementById(id);
   const all=q=>Array.from(document.querySelectorAll(q));
   const form=$('form'), ids=['zone','x','y','z','antenna'], result=$('result');
   const key='drtk2.v1';
-  let active=null, list=[], timer;
+  let active=null, list=[], timer, datum='JGD2024', loadedName='';
+  const models=['JGD2024','JGD2011'];
   try{
     const saved=JSON.parse(localStorage.getItem(key));
+    if(models.includes(saved?.datum))datum=saved.datum;
     if(saved?.zone>=1&&saved.zone<=19) $('zone').value=saved.zone;
     if(Array.isArray(saved?.items)) list=saved.items.slice(0,10);
   }catch{}
   function save(){
-    try{localStorage.setItem(key,JSON.stringify({zone:$('zone').value,items:list}));}catch{}
+    try{localStorage.setItem(key,JSON.stringify({zone:$('zone').value,items:list,datum}));}catch{}
   }
   function toast(text){
     $('toast').textContent=text;$('toast').hidden=false;clearTimeout(timer);
@@ -293,7 +348,36 @@ function gsiUrl(lat,lon){
     $('map').removeAttribute('href');$('map').setAttribute('aria-disabled','true');
     showStatus('未変換');
   }
-  reset();
+  function selectDatum(next){
+    datum=next;
+    for(const model of models){
+      $(model).setAttribute('aria-selected',String(model===datum));
+      $(model).tabIndex=model===datum?0:-1;
+    }
+    $('survey').setAttribute('aria-labelledby',datum);
+    $('datumNote').textContent='測地成果'+datum.slice(3)+'の標高を入力してください。';
+    $('datumLabel').textContent=datum;
+    reset();
+  }
+  function markPoint(name=''){
+    loadedName=name;
+    $('loaded').hidden=!name;
+    $('loaded').textContent=name?'登録点　'+name:'';
+  }
+  for(const model of models){
+    $(model).onclick=()=>{
+      if(model===datum)return;
+      markPoint();selectDatum(model);
+      if($('z').value)toast('標高は換算されません。成果表の値をご確認ください');
+    };
+    $(model).onkeydown=e=>{
+      if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      const next=$(e.key==='Home'?models[0]:e.key==='End'?models[1]:models.find(d=>d!==model));
+      next.focus();next.click();
+    };
+  }
+  selectDatum(datum);
   form.oninput=reset;
   $('zone').onchange=reset;
   function normalize(str){
@@ -314,7 +398,7 @@ function gsiUrl(lat,lon){
     [$('x').value,$('y').value]=[$('y').value,$('x').value];reset();toast('XとYを入れ替えました');
   };
   $('standard').onclick=()=>{$('antenna').value='1.803';reset();toast('ポール高を1.803 mに設定しました')};
-  $('clear').onclick=()=>{form.reset();reset();toast('入力をクリアしました')};
+  $('clear').onclick=()=>{form.reset();markPoint();reset();toast('入力をクリアしました')};
   function fail(id,msg){
     $(id).setAttribute('aria-invalid','true');
     $('error').textContent=msg;$('error').hidden=false;$(id).focus();
@@ -326,7 +410,7 @@ function gsiUrl(lat,lon){
     $('fallback').hidden=true;
     showStatus(manual?'手入力で変換済み':'変換済み',true);
     const fields=ids.map(id=>item[id]);
-    list=[{fields,time:Date.now()},...list.filter(v=>String(v.fields)!==String(fields))].slice(0,10);
+    list=[{fields,datum:item.datum,time:Date.now()},...list.filter(v=>(v.datum||'JGD2024')!==item.datum||String(v.fields)!==String(fields))].slice(0,10);
     save();
   }
   function reveal(){
@@ -335,20 +419,32 @@ function gsiUrl(lat,lon){
       result.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
   }
+  function validate(fields){
+    const [zone,x,y]=fields;
+    if(!Number.isInteger(zone)||zone<1||zone>19)return ['zone','成果表の系番号を選択してください。'];
+    for(const [id,label,max] of [['x','X',1000000],['y','Y',500000],['z','標高',10000],['antenna','ポール高',100]]){
+      const v=fields[ids.indexOf(id)];
+      if(!Number.isFinite(v))return [id,label+'を数値で入力してください。'];
+      if(Math.abs(v)>max||(id==='antenna'&&v<0))return [id,label+'の入力値と単位（m）を確認してください。'];
+    }
+    const {lat,lon}=convert(zone,x,y);
+    if(lat<15||lat>55||lon<120||lon>160)return ['x','日本周辺の座標範囲外です。系番号とX・Yを確認してください。'];
+  }
+  function readFields(){
+    const fields=ids.map(id=>value($(id).value));
+    const invalid=validate(fields);
+    if(invalid)return fail(...invalid);
+    return fields;
+  }
   form.onsubmit=async e=>{
     e.preventDefault();reset();
-    const [zone,x,y,z,antenna]=ids.map(id=>value($(id).value));
-    if(!(zone>=1&&zone<=19))return fail('zone','成果表の系番号を選択してください。');
-    for(const [id,label,max] of [['x','X',1000000],['y','Y',500000],['z','標高',10000],['antenna','ポール高',100]]){
-      const v=value($(id).value);
-      if(!Number.isFinite(v))return fail(id,label+'を数値で入力してください。');
-      if(Math.abs(v)>max||(id==='antenna'&&v<0))return fail(id,label+'の入力値と単位（m）を確認してください。');
-    }
+    const fields=readFields();
+    if(!fields)return;
+    const [zone,x,y,z,antenna]=fields;
     const coords=convert(zone,x,y);
     const lat=coords.lat.toFixed(8),lon=coords.lon.toFixed(8);
-    if(+lat<15||+lat>55||+lon<120||+lon>160)return fail('x','日本周辺の座標範囲外です。系番号とX・Yを確認してください。');
     const controller=new AbortController();
-    const item=active={zone,x,y,z,antenna,controller};
+    const item=active={zone,x,y,z,antenna,controller,datum};
     document.activeElement.blur();
     $('elevation').textContent=z.toFixed(3)+' m';
     $('poleHeight').textContent=antenna.toFixed(3)+' m';
@@ -362,16 +458,16 @@ function gsiUrl(lat,lon){
     busy(true);showStatus('高さを取得中');reveal();
     const timeout=setTimeout(()=>controller.abort(),12000);
     try{
-      const r=await fetch('https://drtk2-field-xyz.quick-drake-1524.chatgpt.site/api/geoid',{method:'POST',headers:{'Content-Type':'application/json','X-App-Revision':document.querySelector('meta[name=app-revision]')?.content||'local'},body:JSON.stringify({lat:+lat,lon:+lon}),signal:controller.signal});
+      const r=await fetch('https://drtk2-field-xyz.quick-drake-1524.chatgpt.site/api/geoid',{method:'POST',headers:{'Content-Type':'application/json','X-App-Revision':document.querySelector('meta[name=app-revision]')?.content||'local'},body:JSON.stringify({lat:+lat,lon:+lon,datum:item.datum}),signal:controller.signal});
       if(!r.ok)throw Error();
-      const {g}=await r.json();
-      if(!Number.isFinite(g)||Math.abs(g)>110)throw Error();
+      const {g,datum:received}=await r.json();
+      if(received!==item.datum||!Number.isFinite(g)||Math.abs(g)>110)throw Error();
       if(item===active)finish(item,g);
     }catch{
       if(item!==active)return;
       showStatus('高さ未取得');
-      $('reason').textContent='ジオイド高を取得できませんでした。再度変換するか、下欄にジオイド高を入力してください。';
-      $('lookup').href=gsiUrl(lat,lon);
+      $('reason').textContent=item.datum+'のジオイド高を取得できませんでした。再度変換するか、同じモデルのジオイド高を入力してください。';
+      $('lookup').href=gsiUrl(lat,lon,item.datum);
       $('fallback').hidden=false;
     }finally{
       clearTimeout(timeout);
@@ -397,17 +493,144 @@ function gsiUrl(lat,lon){
     dialog.querySelector('[data-close]').onclick=()=>dialog.close();
     dialog.onclick=e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()};
   });
+  const pointKey='drtk2.points.v1';
+  const same=(a,b)=>a.datum===b.datum&&a.name===b.name;
+  function pointArray(raw){
+    if(!Array.isArray(raw))throw Error();
+    return raw.map(({name,datum,fields})=>{
+      if(typeof name!=='string'||!name.trim()||name.length>60||/[\x00-\x1f]/.test(name)||
+        !models.includes(datum)||!Array.isArray(fields)||fields.length!==ids.length||validate(fields))throw Error();
+      return {name:name.trim(),datum,fields};
+    });
+  }
+  function stored(){
+    return pointArray(JSON.parse(localStorage.getItem(pointKey)??'[]'));
+  }
+  function writePoints(items){
+    localStorage.setItem(pointKey,JSON.stringify(items));
+    $('count').textContent=items.length;
+  }
+  function describe({datum,fields:[zone,x,y,z,a]}){
+    return datum+'　第'+zone+'系\nX '+x+'　Y '+y+'\n標高 '+z+' m　ポール高 '+a+' m';
+  }
+  function notice(id,text){
+    $(id).textContent=text;$(id).hidden=false;
+  }
+  const storageError='登録点を保存・参照できません。ブラウザの保存設定と空き容量をご確認ください。';
+  try{$('count').textContent=stored().length}catch{$('count').textContent='—'}
+  let pending;
+  $('register').onclick=()=>{
+    const fields=readFields();
+    if(!fields)return;
+    pending={datum,fields};
+    $('pointPreview').textContent=describe(pending);
+    $('pointName').value=loadedName;
+    $('nameError').hidden=true;
+    $('savePoint').showModal();
+    $('pointName').focus();$('pointName').select();
+  };
+  $('pointName').onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('saveName').click()}
+  };
+  $('saveName').onclick=()=>{
+    const name=$('pointName').value.trim();
+    if(!name||/[\x00-\x1f]/.test(name)){
+      $('pointName').focus();return notice('nameError','点名を入力してください。');
+    }
+    try{
+      const point={...pending,name};
+      const items=stored();
+      const exists=items.find(p=>same(p,point));
+      if(exists&&!confirm('「'+name+'」（'+point.datum+'）を上書きしますか？\n登録済みの値\n'+describe(exists)))return;
+      writePoints([point,...items.filter(p=>!same(p,point))]);
+      markPoint(name);$('savePoint').close();toast(exists?'登録点を更新しました':'測点を登録しました');
+    }catch{notice('nameError',storageError)}
+  };
+  function renderPoints(){
+    const root=$('pointList');
+    root.replaceChildren();
+    $('exportPoints').disabled=true;
+    let items;
+    try{items=stored()}catch{root.textContent=storageError;return}
+    $('count').textContent=items.length;
+    $('exportPoints').disabled=!items.length;
+    $('searchPoint').hidden=!items.length;
+    const q=normalize($('searchPoint').value).toLowerCase();
+    const shown=items.filter(p=>normalize(p.name).toLowerCase().includes(q));
+    if(!shown.length)root.textContent=items.length?'一致する点名はありません。':'座標を入力して「点を登録」を押してください。';
+    for(const point of shown){
+      const row=document.createElement('div'),load=document.createElement('button');
+      const details=document.createElement('span'),remove=document.createElement('button');
+      row.className='pointRow';
+      load.textContent=point.name;details.textContent=describe(point);
+      load.append(details);
+      load.onclick=()=>{
+        selectDatum(point.datum);
+        ids.forEach((id,i)=>$(id).value=point.fields[i]);
+        markPoint(point.name);$('points').close();
+        form.scrollIntoView({block:'start'});toast('登録点を読み込みました');
+      };
+      remove.textContent='削除';
+      remove.setAttribute('aria-label',point.name+'（'+point.datum+'）を削除');
+      remove.onclick=()=>{
+        if(!confirm('登録点「'+point.name+'」（'+point.datum+'）を削除しますか？'))return;
+        try{
+          writePoints(stored().filter(p=>!same(p,point)));
+          if(loadedName===point.name&&datum===point.datum)markPoint();
+          renderPoints();notice('fileStatus','登録点を削除しました。');
+        }catch{notice('fileStatus',storageError)}
+      };
+      row.append(load,remove);root.append(row);
+    }
+  }
+  $('searchPoint').oninput=renderPoints;
+  $('exportPoints').onclick=()=>{
+    try{
+      const data=JSON.stringify({format:pointKey,points:stored()},null,2);
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+      a.download='DRTK2-points.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    }catch{notice('fileStatus','ファイルに書き出せませんでした。')}
+  };
+  $('importPoints').onclick=()=>$('pointFile').click();
+  $('pointFile').onchange=async()=>{
+    const file=$('pointFile').files[0];
+    if(!file)return;
+    $('pointFile').value='';
+    let incoming;
+    try{
+      if(file.size>12000000)throw Error();
+      const data=JSON.parse(await file.text());
+      if(data.format!==pointKey)throw Error();
+      incoming=pointArray(data.points);
+    }catch{return notice('fileStatus','このアプリから書き出した登録点ファイル（JSON）を選んでください。')}
+    try{
+      const items=stored();
+      const seen=new Set(items.map(p=>p.datum+p.name));
+      const add=incoming.filter(p=>{
+        const id=p.datum+p.name;
+        if(seen.has(id))return false;
+        seen.add(id);return true;
+      });
+      const skipped=incoming.length-add.length;
+      if(!add.length)return notice('fileStatus','新しく登録できる点がありません。同じ測地系・点名はスキップします。');
+      if(!confirm(add.length+'件の測点を追加しますか？\n同じ測地系・点名は上書きしません（'+skipped+'件）。'))return;
+      writePoints([...add,...items]);
+      $('searchPoint').value='';renderPoints();
+      notice('fileStatus',add.length+'件の測点を追加しました。');
+    }catch{notice('fileStatus',storageError)}
+  };
   function renderHistory(){
     const el=$('entries');el.replaceChildren();$('erase').hidden=!list.length;
     if(!list.length)el.textContent='履歴はありません。';
-    list.forEach(({fields,time})=>{
+    list.forEach(({fields,time,datum:used='JGD2024'})=>{
       const b=document.createElement('button'),lines=document.createElement('span');
       const [zone,x,y,z,a]=fields;
-      b.textContent='第'+zone+'系　'+new Date(time).toLocaleString('ja-JP');
+      b.textContent=used+'　第'+zone+'系　'+new Date(time).toLocaleString('ja-JP');
       lines.textContent='X '+x+'　Y '+y+'　標高 '+z+' m　ポール高 '+a+' m';
       b.append(lines);el.append(b);
       b.onclick=()=>{
-        reset();
+        markPoint();selectDatum(used);
         ids.forEach((id,i)=>$(id).value=fields[i]);
         $('history').close();form.scrollIntoView({block:'center'});toast('入力を復元しました');
       };
@@ -415,6 +638,9 @@ function gsiUrl(lat,lon){
   }
   all('[data-open]').forEach(b=>b.onclick=()=>{
     if(b.dataset.open==='history')renderHistory();
+    if(b.dataset.open==='points'){
+      $('searchPoint').value='';$('fileStatus').hidden=true;renderPoints();
+    }
     $(b.dataset.open).showModal();
   });
   $('erase').onclick=()=>{
