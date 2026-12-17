@@ -1,12 +1,12 @@
 // Cache only the public calculator at this project's own GitHub Pages scope.
-const version='a046a6f1577a12dad023b043d09315e26fc58b94';
-const prefix='drtk2-zone3-app-';
+const version='ff8cbe8ae19291a8d699397b701ecdd2066827d5';
+const prefix='drtk2-national-app-';
 const cacheName=prefix+version;
 const home=self.registration.scope;
 async function checked(response){
   if(!response.ok||response.redirected||!response.headers.get('content-type')?.includes('text/html'))return false;
   const html=await response.clone().text();
-  return html.includes('name="app-revision" content="'+version+'"')&&html.includes('function zone3Height')&&html.includes('</html>');
+  return html.includes('name="app-revision" content="'+version+'"')&&html.includes('function decodeJapan')&&html.includes('</html>');
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const response=await fetch(home,{cache:'reload',credentials:'omit'});
@@ -17,7 +17,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const key of await caches.keys()){
-    if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);
+    if((key.startsWith(prefix)||key.startsWith('drtk2-zone3-app-'))&&key!==cacheName)await caches.delete(key);
   }
   await self.clients.claim();
 })()));

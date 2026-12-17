@@ -74,9 +74,10 @@ select option{color:var(--ink)}
 .jobLinks{gap:9px;padding-bottom:16px;margin-bottom:9px;border-bottom:1px solid var(--line)}
 .jobLinks button,#startPoint{border:1px solid #bfd6fa;background:#f2f7ff;flex:1;gap:5px;min-height:46px}
 .jobLinks span{background:#dfeaff;padding:1px 6px;border-radius:20px;font-size:.78rem}
-#offlineState{color:#43607e;font-size:.81rem;line-height:1.55;margin-bottom:4px}
-#offlineState.ready{color:#096555;font-weight:600}
-#offlineState.ready:before{content:"✓ ";color:#078366}
+.offline{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;color:#43607e;font-size:.81rem;line-height:1.55;margin-bottom:4px}
+.offline button,.offline a{color:#124dc1;min-height:42px;line-height:42px;font-weight:600}
+#gridState.ready{color:#096555;font-weight:600}
+#gridState.ready:before{content:"✓ ";color:#078366}
 #removeJob{margin:16px auto 0;color:#aa3b30}
 #saveJob,#startPoint{width:100%}
 #startPoint{margin-bottom:12px}
@@ -168,7 +169,7 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 .tools{gap:9px}.number output{font-size:1.42rem}.brand{font-size:1rem}
 }
 </style>
-<meta name="app-revision" content="a046a6f1577a12dad023b043d09315e26fc58b94"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
+<meta name="app-revision" content="ff8cbe8ae19291a8d699397b701ecdd2066827d5"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
 <header><svg class="chart" viewBox="0 0 1000 280" aria-hidden="true" fill="none">
   <defs>
     <pattern id="net" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" stroke="#90cafa" opacity=".18"/><path d="M0 4V0H4M46 0H50V4M0 46V50H4M46 50H50V46" stroke="#a4dbff" opacity=".54"/></pattern>
@@ -203,7 +204,9 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <div class="jobTop"><label for="job"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>現場</label><button type="button" id="editJob">現場を編集</button><button type="button" id="newJob">＋ 現場を追加</button></div>
 <div class="select jobSelect"><select id="job"></select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
 <div class="jobLinks"><button type="button" data-open="points"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>登録点<span id="count">0</span></button><button type="button" data-open="savedResults"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>保存結果<span id="resultCount">0</span></button></div>
-<p id="offlineState" role="status">第3系のジオイドデータ内蔵</p>
+<div class="offline"><span id="gridState" role="status">全国データを確認中…</span>
+<button id="retryGrid" type="button" hidden>再試行</button>
+<a href="https://ksokuryou113-cmd.github.io/drtk2/" id="offlineLink" hidden>オフライン版を開く</a></div>
 <div class="heading"><h2><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-9M10 14l1-4 8-8 3 3-8 8-4 1Zm7-10 3 3"/></svg>測量座標</h2><button type="button" id="clear" class="subtle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></svg>クリア</button></div>
 <label for="calcPoint">計算する点</label>
 <div class="select pointSelect"><select id="calcPoint"><option value="">手入力</option></select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
@@ -266,12 +269,12 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <a id="map" target="_blank" rel="noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>地理院地図で位置を確認</a>
 </section>
 </main>
-<footer class="wrap"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.1"/></svg><span>基準面補正量は加算しません。第3系の内蔵データで計算できない場合と他の系では、通信時に緯度・経度を国土地理院へ送信します。</span></footer>
+<footer class="wrap"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.1"/></svg><span>基準面補正量は加算しません。端末でジオイド高を計算できない場合のみ、通信時に緯度・経度を国土地理院へ送信します。</span></footer>
 <dialog id="help">
 <div class="heading"><h2>使い方</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 <h3>測量成果を確認する</h3>
 <p>成果表の系番号を選び、X（北方向）、Y（東方向）、Z（標高）をメートルで入力します。マイナスは「±」で切り替えられます。地域名は目安です。<a target="_blank" rel="noreferrer" href="https://www.gsi.go.jp/LAW/heimencho.html">国土地理院の適用区域表</a>で確認できます。</p>
-<p>成果表に合わせて測地系を選びます。JGD2024は改定後の標高と「ジオイド2024日本とその周辺」、JGD2011は改定前の標高と「日本のジオイド2011（Ver.2.2）」を使います。同じ系番号とX・Yなら緯度・経度は共通です。タブを切り替えても入力標高は換算されません。</p>
+<p>成果表に合わせて測地系を選びます。JGD2024は改定後の標高と「ジオイド2024日本とその周辺」、JGD2011は改定前の標高と「日本のジオイド2011」を使います。同じ系番号とX・Yなら緯度・経度は共通です。タブを切り替えても入力標高は換算されません。</p>
 <p>旧日本測地系（東京測地系）や任意座標には対応していません。セミ・ダイナミック補正は行いません。</p>
 <h3>現場ごとに測点と結果を管理する</h3>
 <p>現場を選び、「計算する点」から登録点を選択します。点名・測地系・系番号・座標・ポール高が入ります。値を確認して「変換する」を押してください。「手入力」を選ぶと点名と座標をクリアします。入力値を編集しても登録点は自動で上書きされません。</p>
@@ -286,11 +289,11 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <p>独自の高さの基準を使う一部の離島では、補正を含む楕円体高と差が生じます。<a href="https://www.gsi.go.jp/sokuchikijun/hyoko2024rev.html" target="_blank" rel="noreferrer">国土地理院の適用範囲</a>をご確認ください。</p>
 <p>参考サイトと同じく、Phantom 4 RTKでポール高を別入力しない場合の「海抜」欄を想定しています。機器の設定を確認し、ポール高の二重加算にご注意ください。</p>
 <p><a href="https://3d-survey.net/p4rxyz" target="_blank" rel="noreferrer">参考サイト</a>　<a href="https://vldb.gsi.go.jp/sokuchi/surveycalc/api_help.html" target="_blank" rel="noreferrer">国土地理院 測量計算API</a></p>
-<h3>第3系でオフライン計算する</h3>
-<p>山口・島根・広島の第3系では、測地系に合わせて端末内でジオイド高を計算します。緯度1分・経度1.5分の格子の四隅から双一次補間します。北緯33.5〜37.5度、東経130.5〜134度の範囲を収録しています。2011年版は海域や一部の島で欠測があります。</p>
-<p>現場に出る前に通信できる場所で<a href="https://ksokuryou113-cmd.github.io/drtk2/">GitHub版</a>を開き、「第3系 オフライン準備完了」を確認してください。同じブラウザで使用します。地図表示・他の系・内蔵データの範囲外や欠測時の自動取得には通信が必要です。</p>
+<h3>第1〜19系でオフライン計算する</h3>
+<p>現場に出る前に通信できる場所で<a href="https://ksokuryou113-cmd.github.io/drtk2/">GitHub版</a>を開き、「全国版 オフライン準備完了」を確認してください。両モデルをまとめて保存します（約3.9 MB）。次回も同じブラウザ・同じURLで開いてください。地図の表示には通信が必要です。</p>
+<p>緯度1分・経度1.5分の格子の四隅から双一次補間します。JGD2011の沖ノ鳥島（第18系）・南鳥島（第19系）・硫黄島周辺や一部の海域など、格子がない地点では確認済みの同じモデルのジオイド高を手入力してください。測地系は自動で切り替わりません。</p>
 <h3>出典とライセンス</h3>
-<p>国土地理院の測量成果を基にした<a href="https://cdn.proj.org/jp_gsi_README.txt" rel="noreferrer" target="_blank">OSGeo PROJ-data</a>の加工データを第3系周辺に切り出し、0.0001 m単位の整数に変換して収録しています。<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a>。以下は配布元の使用承認番号です。</p>
+<p>国土地理院の測量成果を基にした<a href="https://cdn.proj.org/jp_gsi_README.txt" rel="noreferrer" target="_blank">OSGeo PROJ-data</a>の全国格子を0.0001 m単位の整数に変換し、差分圧縮して収録しています。<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a>。以下は配布元の使用承認番号です。</p>
 <p>JGD2011　日本のジオイド2011 Ver.2.1（R 2JHs 501）。Ver.2.2で追加された硫黄島周辺は対象外です。<br>JGD2024　ジオイド2024日本とその周辺（R 7JHs 5）。</p>
 <h3>通信と保存</h3>
 <p>国土地理院の2011年版APIは期間限定です。取得できない場合は同じモデルのジオイド高を手入力できます。サイトデータを消去すると登録点・保存結果・履歴・オフライン用データが消えます。</p>
@@ -378,6 +381,82 @@ function zone3Height(grid,datum,lat,lon){
   if(![nw,ne,sw,se].every(v=>v>0&&v<=1100000))return null;
   return Math.round(((1-a)*nw+a*ne)*(1-b)+((1-a)*sw+a*se)*b+1e-8)/10000;
 }
+function decodeJapan(buffer){
+  const bytes=new Uint8Array(buffer),out={};
+  let pos=0;
+  function read(){
+    let n=0;
+    for(let s=0;s<28;s+=7){
+      const b=bytes[pos++];
+      if(b===undefined)throw Error('Short grid');
+      n|=(b&127)<<s;
+      if(b<128)return n;
+    }
+    throw Error('Invalid grid code');
+  }
+  for(const [datum,width,height,count] of [['JGD2011',1201,1800,162782],['JGD2024',1601,2101,3363701]]){
+    const values=new Int32Array(width*height);
+    let used=0;
+    for(let i=0;i<values.length;){
+      const code=read();
+      if(code===0){
+        const skip=read();
+        if(!skip||i+skip>values.length||datum!=='JGD2011')throw Error('Invalid gap');
+        i+=skip;continue;
+      }
+      const u=code-1,diff=(u>>>1)^-(u&1);
+      const left=i%width!==0,up=i>=width;
+      const pred=(left?values[i-1]:0)+(up?values[i-width]:0)-(left&&up?values[i-width-1]:0);
+      const v=pred+diff;
+      if(Math.abs(v)>1100000||(datum==='JGD2011'&&v<=0))throw Error('Invalid height');
+      values[i++]=v;used++;
+    }
+    if(used!==count)throw Error('Grid count');
+    out[datum]={values,width,height};
+  }
+  if(pos!==bytes.length)throw Error('Excess data');
+  return out;
+}
+function nationalHeight(grids,datum,lat,lon){
+  if(!grids||!['JGD2011','JGD2024'].includes(datum)||!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+  const {width,height,values}=grids[datum];
+  const col=lon*40-4800,row=3000-lat*60;
+  if(col<0||row<0||col>width-1||row>height-1)return null;
+  const i=Math.min(Math.floor(col),width-2),j=Math.min(Math.floor(row),height-2);
+  const a=col-i,b=row-j,k=j*width+i;
+  const nw=values[k],ne=values[k+1],sw=values[k+width],se=values[k+width+1];
+  if(datum==='JGD2011'&&(!nw||!ne||!sw||!se))return null;
+  return Math.round(((1-a)*nw+a*ne)*(1-b)+((1-a)*sw+a*se)*b+1e-8)/10000;
+}
+async function loadJapan(){
+  const sha='5e110f89184bf5c31620389332585eac8fa62fa4a9fe23c22d3ecb58e17235d4';
+  const url='https://ksokuryou113-cmd.github.io/drtk2/japan-'+sha.slice(0,12)+'.bin';
+  async function verify(response){
+    if(!response.ok)throw Error('Grid unavailable');
+    const buffer=await response.arrayBuffer();
+    if(buffer.byteLength!==3941238)throw Error('Grid length');
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));
+    if(Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('')!==sha)throw Error('Grid checksum');
+    return buffer;
+  }
+  let cache;
+  try{
+    cache=await caches.open('drtk2-japan-grids-v1');
+    const existing=await cache.match(url);
+    if(existing)return {grids:decodeJapan(await verify(existing)),saved:true};
+  }catch{if(cache)await cache.delete(url).catch(()=>{})}
+  if(navigator.onLine===false)throw Error('Offline');
+  const data=await verify(await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',cache:'reload',signal:AbortSignal.timeout(45000)}));
+  const grids=decodeJapan(data);
+  if(cache){
+    try{
+      await cache.put(url,new Response(data));
+      await verify(await cache.match(url));
+      return {grids,saved:true};
+    }catch{}
+  }
+  return {grids,saved:false};
+}
 (function app(grid){
   const $=id=>document.getElementById(id);
   const all=q=>Array.from(document.querySelectorAll(q));
@@ -387,6 +466,60 @@ function zone3Height(grid,datum,lat,lon){
   const baseJob={id:'',name:'未分類'};
   let current=baseJob,active=null,list=[],timer,datum='JGD2024',editing=false,dirty=false;
   let selectedPoint='';
+  let nationwide=null,preparing=null,gridSaved=false,pageSaved=false,pagePending=false;
+  const onPages=typeof location!=='undefined'&&location.origin==='https://ksokuryou113-cmd.github.io';
+  function statusGrid(){
+    const label=$('gridState'),ready=gridSaved&&pageSaved;
+    label.classList.toggle('ready',ready);
+    $('offlineLink').hidden=onPages;
+    $('retryGrid').hidden=ready||!!preparing||(gridSaved&&(!onPages||pagePending));
+    label.textContent=ready?'全国版 オフライン準備完了':
+      preparing?'全国データを準備中（約3.9 MB）…':
+      !nationwide?'全国データ未保存・第3系のみ内蔵':
+      !gridSaved?'全国データを保存できません。画面を開いたままご利用ください':
+      pagePending?'全国データ保存済み・圏外での起動は準備中':'全国版・画面を開いたままご利用ください';
+  }
+  async function preparePage(){
+    if(!onPages||pagePending)return;
+    pagePending=true;
+    const stop=()=>{pagePending=false;statusGrid()};
+    const timeout=setTimeout(stop,18000);
+    const worker=navigator.serviceWorker;
+    const home=new URL('./',location.href).href;
+    const revision=document.querySelector('meta[name=app-revision]')?.content;
+    const check=async()=>{
+      if(worker.controller&&await caches.match(home,{cacheName:'drtk2-national-app-'+revision})){
+        pageSaved=true;statusGrid();
+      }
+    };
+    try{
+      worker.addEventListener('controllerchange',()=>check().catch(()=>{}),{once:true});
+      await check();
+      if(navigator.onLine!==false){
+        await worker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+        await worker.ready;
+        await check();
+      }
+    }catch{}finally{clearTimeout(timeout);stop()}
+  }
+  function prepareGrids(){
+    if(preparing)return;
+    if(!gridSaved){
+      preparing=loadJapan().then(({grids,saved})=>{
+        nationwide=grids;gridSaved=saved;
+      }).catch(()=>{}).finally(()=>{preparing=null;statusGrid()});
+    }
+    statusGrid();
+    if(!pageSaved)preparePage().catch(()=>{});
+  }
+  function localHeight(zone,model,lat,lon){
+    return nationwide?nationalHeight(nationwide,model,lat,lon):zone===3?zone3Height(grid,model,lat,lon):null;
+  }
+  if(typeof window!=='undefined'){
+    $('retryGrid').onclick=prepareGrids;
+    window.addEventListener('online',()=>{if($('retryGrid')?.onclick===prepareGrids&&(!gridSaved||!pageSaved))prepareGrids()});
+    prepareGrids();
+  }
   const pointValue=point=>JSON.stringify([point.datum,point.name]);
   function setSelection(point){
     selectedPoint=point?pointValue(point):'';
@@ -675,12 +808,17 @@ function zone3Height(grid,datum,lat,lon){
     $('poleHeight').textContent=antenna.toFixed(3)+' m';
     output('lat',lat);output('lon',lon);
     showMap(lat,lon,x,y);
-    if(zone===3){
-      const g=zone3Height(grid,datum,+lat,+lon);
-      if(g!==null){
-        item.localGrid=true;
-        finish(item,g);reveal();return;
-      }
+    let g=localHeight(zone,item.datum,+lat,+lon);
+    if(g===null&&preparing){
+      busy(true);showStatus('全国データを準備中');
+      await preparing;
+      if(active!==item)return;
+      busy(false);
+      g=localHeight(zone,item.datum,+lat,+lon);
+    }
+    if(g!==null){
+      item.localGrid=true;
+      finish(item,g);reveal();return;
     }
     busy(true);showStatus('高さを取得中');reveal();
     const timeout=setTimeout(()=>controller.abort(),12000);
@@ -694,7 +832,7 @@ function zone3Height(grid,datum,lat,lon){
     }catch{
       if(item!==active)return;
       showStatus('高さ未取得');
-      $('reason').textContent=(zone===3?'この地点は内蔵データの範囲外または欠測です。':'')+item.datum+'のジオイド高を取得できませんでした。通信できる場所で再度変換するか、同じモデルのジオイド高を入力してください。';
+      $('reason').textContent=(nationwide?'この地点は'+item.datum+'の収録範囲外または欠測です。':'全国データを準備できませんでした。通信時に再試行できます。')+'確認済みの'+item.datum+'のジオイド高を入力してください。';
       $('lookup').href=gsiUrl(lat,lon,item.datum);
       $('fallback').hidden=false;
     }finally{
@@ -741,7 +879,7 @@ function zone3Height(grid,datum,lat,lon){
   function stamp(time){return new Date(time).toLocaleString('ja-JP')}
   function showRecord(row,mode){
     $('resultInfo').classList.toggle('failed',false);
-    notice('resultInfo',current.name+' ／ '+(row.name||'点名なし')+'\n'+mode+'　'+stamp(row.time)+'\nジオイド高　'+(row.manual?'手入力':row.localGrid?'第3系・端末内で計算':'自動取得'));
+    notice('resultInfo',current.name+' ／ '+(row.name||'点名なし')+'\n'+mode+'　'+stamp(row.time)+'\nジオイド高　'+(row.manual?'手入力':row.localGrid?'第'+row.fields[0]+'系・端末内で計算':'自動取得'));
   }
   function restoreResult(row){
     if(!discard())return;
@@ -799,7 +937,7 @@ function zone3Height(grid,datum,lat,lon){
       const expected=(Math.round((fields[3]+fields[4]+g+1e-10)*1000)/1000).toFixed(3);
       if(lat!==geo.lat.toFixed(8)||lon!==geo.lon.toFixed(8)||expected!==height)throw Error();
       const record={name,time,fields,datum,lat,lon,g,manual,height};
-      if(localGrid===true&&fields[0]===3&&!manual&&zone3Height(grid,datum,+lat,+lon)===g)record.localGrid=true;
+      if(localGrid===true&&!manual&&localHeight(fields[0],datum,+lat,+lon)===g)record.localGrid=true;
       return record;
     });
   }
@@ -980,36 +1118,7 @@ function zone3Height(grid,datum,lat,lon){
 <script>(function syncPages(base,meta) {
   const revision=doc=>doc.querySelector('meta[name=app-revision]')?.content;
   const initial=revision(document);
-  async function prepareOffline(){
-    const label=document.getElementById('offlineState');
-    if(!label)return;
-    label.textContent='第3系のオフライン準備中…';
-    try{
-      if(!navigator.serviceWorker||!window.caches)throw Error();
-      const worker=navigator.serviceWorker;
-      const home=new URL('./',location.href).href;
-      const check=async()=>{
-        const saved=await caches.match(home,{cacheName:'drtk2-zone3-app-'+initial});
-        if(saved&&worker.controller&&revision(document)===initial){
-          label.textContent='第3系 オフライン準備完了';
-          label.classList.add('ready');
-        }
-      };
-      worker.addEventListener('controllerchange',()=>check().catch(()=>{}));
-      await check();
-      if(!worker.controller||navigator.onLine!==false){
-        const registration=await worker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-        const installing=registration.installing;
-        if(installing)installing.addEventListener('statechange',()=>{
-          if(installing.state==='redundant'&&!label.classList.contains('ready'))label.textContent='第3系内蔵・通信時に再読み込みしてください';
-        });
-      }
-      await worker.ready;
-      await check();
-    }catch{
-      if(!label.classList.contains('ready'))label.textContent='第3系内蔵・圏外ではこの画面を開いたまま使用';
-    }
-  }
+
   let modified=false, busy=false, last=0;
   document.addEventListener('input',()=>modified=true,true);
   document.addEventListener('click',e=>{
@@ -1032,8 +1141,6 @@ function zone3Height(grid,datum,lat,lon){
     document.body.append(run);
     modified=false;
     describe();
-    const status=document.getElementById('offlineState');
-    if(status)status.textContent='第3系内蔵・オフライン用の更新にはページを再読み込み';
   }
   async function refresh(){
     if(document.hidden || navigator.onLine===false || busy || Date.now()-last<45000)return;
@@ -1060,7 +1167,6 @@ function zone3Height(grid,datum,lat,lon){
     finally{busy=false;}
   }
   describe();
-  prepareOffline();
   document.addEventListener('visibilitychange',refresh);
   setInterval(refresh,120000);
   refresh();
