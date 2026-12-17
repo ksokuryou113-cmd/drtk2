@@ -9,9 +9,9 @@ body,h1,h2,p{margin:0}
 button,input,select{font:inherit;color:inherit;background:none;border:0;padding:0}
 button,a,select{touch-action:manipulation;cursor:pointer}
 button,a{color:var(--blue)}
-button,.brand,h2,nav,.heading,.tools,.coordhead,.field,.row,.pole,.output,.number,.manual,#map,footer{display:flex;align-items:center}
-button,#map{justify-content:center;gap:7px;min-height:44px;font-weight:600;font-size:.9rem;border-radius:9px}
-button:active:not(:disabled),#map:active{transform:scale(.98)}
+button,.brand,h2,nav,.heading,.tools,.coordhead,.field,.row,.pole,.output,.number,.manual,.maps a,footer{display:flex;align-items:center}
+button,.maps a{justify-content:center;gap:7px;min-height:44px;font-weight:600;font-size:.9rem;border-radius:9px}
+button:active:not(:disabled),.maps a[href]:active{transform:scale(.98)}
 :focus-visible{outline:3px solid #31a5ff;outline-offset:2px}
 button:disabled,[aria-disabled=true]{cursor:default}
 [hidden]{display:none!important}
@@ -124,8 +124,11 @@ output.empty,.empty+span{color:#8396ad}
 .breakdown{background:#f2f6fb;border-radius:11px;padding:13px 16px;margin:4px 0 20px}
 .breakdown div{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.905rem;line-height:1.88}
 .breakdown b{color:#29425f;font-variant-numeric:tabular-nums}
-#map{margin-top:auto;border:1px solid #96b9f5;text-decoration:none;min-height:52px;font-size:1rem}
-#map[aria-disabled=true]{border-color:#d4dfed;color:#71849c;background:#f9fbfe}
+.maps{margin-top:auto;display:grid;gap:10px}
+.maps a{border:1px solid #96b9f5;text-decoration:none;min-height:50px;font-size:clamp(.9rem,4vw,1rem);padding:8px}
+#googleMap[href]{background:var(--blue);color:#fff;border-color:var(--blue)}
+#navigate[href]{background:#edf5ff;border-color:#c5d9fd;color:#114da8}
+.maps a[aria-disabled=true]{border-color:#d4dfed;color:#71849c;background:#f9fbfe}
 footer.wrap{align-items:flex-start;justify-content:center;gap:7px;font-size:.84rem;padding:22px 0 max(28px,env(safe-area-inset-bottom))}
 footer svg.icon{width:17px;height:17px;margin-top:2px}
 .error,.warn,#fallback{background:#fff5e7;border-radius:10px;padding:12px;color:#864600;font-size:.9rem;margin-bottom:15px}
@@ -143,7 +146,7 @@ dialog p{color:var(--muted);margin-bottom:10px;line-height:1.7;font-size:.94rem}
 #entries span{display:block;color:var(--muted);font-weight:400}
 #erase{color:#b63831;margin:12px auto 0}
 #toast{position:fixed;z-index:2;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#122844;color:white;box-shadow:0 4px 12px #1234;border-radius:24px;padding:12px 22px;text-align:center;width:max-content;max-width:92vw;font-size:.94rem}
-@media(hover:hover){.primary:hover{background:#124dc1}.link:hover,.subtle:hover{color:#083ea3;text-decoration:underline}.tools button:hover{color:#83ecff}.copy:enabled:hover,#map[href]:hover,.field button:hover{background:#e2eeff}}
+@media(hover:hover){.primary:hover,#googleMap[href]:hover{background:#124dc1}.link:hover,.subtle:hover{color:#083ea3;text-decoration:underline}.tools button:hover{color:#83ecff}.copy:enabled:hover,#map[href]:hover,#navigate[href]:hover,.field button:hover{background:#e2eeff}}
 @media(max-width:970px){
 :root{--pad:22px}.chart{left:calc(50% - 335px)}main.wrap{gap:16px}.field{width:69%}.row label{gap:6px}
 }
@@ -169,7 +172,7 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 .tools{gap:9px}.number output{font-size:1.42rem}.brand{font-size:1rem}
 }
 </style>
-<meta name="app-revision" content="ff8cbe8ae19291a8d699397b701ecdd2066827d5"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
+<meta name="app-revision" content="417a983e18216dbafd496ba4b05022a99e13109f"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
 <header><svg class="chart" viewBox="0 0 1000 280" aria-hidden="true" fill="none">
   <defs>
     <pattern id="net" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" stroke="#90cafa" opacity=".18"/><path d="M0 4V0H4M46 0H50V4M0 46V50H4M46 50H50V46" stroke="#a4dbff" opacity=".54"/></pattern>
@@ -266,7 +269,11 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <div><span>＋ ジオイド高</span><b id="geoid">—</b></div>
 </div>
 <p class="warn" id="warning" hidden></p>
-<a id="map" target="_blank" rel="noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>地理院地図で位置を確認</a>
+<div class="maps" role="group" aria-label="測点の地図とナビ">
+<a id="googleMap" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>Googleマップで測点を確認</a>
+<a id="navigate" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z"/></svg>測点までのナビを開始</a>
+<a id="map" target="_blank" rel="noopener noreferrer" aria-disabled="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>地理院地図で確認</a>
+</div>
 </section>
 </main>
 <footer class="wrap"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.1"/></svg><span>基準面補正量は加算しません。端末でジオイド高を計算できない場合のみ、通信時に緯度・経度を国土地理院へ送信します。</span></footer>
@@ -284,13 +291,16 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <h3>ポール高を合わせる</h3>
 <p>専用ポールは1.803 mが初期値です。別のポールや三脚では、設置に合わせて測点からアンテナ上端までの実測値に変更してください。「専用ポール」で初期値に戻せます。</p>
 <h3>変換して送信機に転記する</h3>
-<p>「変換する」を押し、地図の中心が現場と一致するか確認します。各数値の横のボタンで、単位を除いた数値だけをコピーできます。緯度・経度は十進度です。</p>
+<p>「変換する」を押し、地図のピンや中心が現場と一致するか確認します。各数値の横のボタンで、単位を除いた数値だけをコピーできます。緯度・経度は十進度です。</p>
+<h3>測点の地図とナビ</h3>
+<p>計算直後や保存結果を開いたときに、Googleマップで測点を表示したり、地理院地図で地形を確認したりできます。地図やナビのボタンを押すと、表示中の緯度・経度を選んだサービスに渡します。</p>
+<p>「測点までのナビを開始」はGoogleマップで現在地から測点への車の経路を開きます。端末の位置情報設定や利用環境によっては経路のプレビューが表示されます。山間部では車で進める範囲と測点の位置を分けて確認してください。</p>
 <p>決定標高 ＝ 入力標高 ＋ ポール高 ＋ ジオイド高。基準面補正量は加算しません。</p>
 <p>独自の高さの基準を使う一部の離島では、補正を含む楕円体高と差が生じます。<a href="https://www.gsi.go.jp/sokuchikijun/hyoko2024rev.html" target="_blank" rel="noreferrer">国土地理院の適用範囲</a>をご確認ください。</p>
 <p>参考サイトと同じく、Phantom 4 RTKでポール高を別入力しない場合の「海抜」欄を想定しています。機器の設定を確認し、ポール高の二重加算にご注意ください。</p>
 <p><a href="https://3d-survey.net/p4rxyz" target="_blank" rel="noreferrer">参考サイト</a>　<a href="https://vldb.gsi.go.jp/sokuchi/surveycalc/api_help.html" target="_blank" rel="noreferrer">国土地理院 測量計算API</a></p>
 <h3>第1〜19系でオフライン計算する</h3>
-<p>現場に出る前に通信できる場所で<a href="https://ksokuryou113-cmd.github.io/drtk2/">GitHub版</a>を開き、「全国版 オフライン準備完了」を確認してください。両モデルをまとめて保存します（約3.9 MB）。次回も同じブラウザ・同じURLで開いてください。地図の表示には通信が必要です。</p>
+<p>現場に出る前に通信できる場所で<a href="https://ksokuryou113-cmd.github.io/drtk2/">GitHub版</a>を開き、「全国版 オフライン準備完了」を確認してください。両モデルをまとめて保存します（約3.9 MB）。次回も同じブラウザ・同じURLで開いてください。地図・ナビは別サービスです。圏外での利用にはGoogleマップ側でも事前に地図の保存が必要です。</p>
 <p>緯度1分・経度1.5分の格子の四隅から双一次補間します。JGD2011の沖ノ鳥島（第18系）・南鳥島（第19系）・硫黄島周辺や一部の海域など、格子がない地点では確認済みの同じモデルのジオイド高を手入力してください。測地系は自動で切り替わりません。</p>
 <h3>出典とライセンス</h3>
 <p>国土地理院の測量成果を基にした<a href="https://cdn.proj.org/jp_gsi_README.txt" rel="noreferrer" target="_blank">OSGeo PROJ-data</a>の全国格子を0.0001 m単位の整数に変換し、差分圧縮して収録しています。<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a>。以下は配布元の使用承認番号です。</p>
@@ -669,7 +679,9 @@ async function loadJapan(){
     $('manual').value='';
     ['lat','lon','height'].forEach(id=>output(id,''));
     ['elevation','geoid','poleHeight'].forEach(id=>$(id).textContent='—');
-    $('map').removeAttribute('href');$('map').setAttribute('aria-disabled','true');
+    for(const id of ['googleMap','navigate','map']){
+      $(id).removeAttribute('href');$(id).setAttribute('aria-disabled','true');
+    }
     showStatus('未変換');
   }
   function selectDatum(next){
@@ -860,8 +872,11 @@ async function loadJapan(){
     dialog.onclick=e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()};
   });
   function showMap(lat,lon,x,y){
+    const point=encodeURIComponent(lat+','+lon);
+    $('googleMap').href='https://www.google.com/maps/search/?api=1&query='+point;
+    $('navigate').href='https://www.google.com/maps/dir/?api=1&destination='+point+'&travelmode=driving&dir_action=navigate';
     $('map').href='https://maps.gsi.go.jp/#17/'+lat+'/'+lon+'/&base=std&ls=std&disp=1&vs=c1j0h0k0l0u0t0z0r0s0m0f1';
-    $('map').removeAttribute('aria-disabled');
+    for(const id of ['googleMap','navigate','map'])$(id).removeAttribute('aria-disabled');
     if(Math.abs(y)>130000||Math.abs(x)>400000){
       $('warning').textContent='原点から離れています。系番号とX・Yの順番を地図で確認してください。';
       $('warning').hidden=false;
