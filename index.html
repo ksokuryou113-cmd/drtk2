@@ -71,7 +71,10 @@ select option{color:var(--ink)}
 .pointSelect{margin:6px 0 14px}
 #calcPoint{background:#f7faff;border-color:#afc9ec;font-weight:600}
 #calcPoint:disabled{opacity:1;color:var(--muted);-webkit-text-fill-color:var(--muted);cursor:default}
-.jobLinks{gap:9px;padding-bottom:16px;margin-bottom:9px;border-bottom:1px solid var(--line)}
+.jobLinks{gap:9px;margin-bottom:9px}
+#openFieldMap{background:#ecfaf8;border:1px solid #a7dcd8;color:#06645f;min-height:46px;margin-bottom:10px}
+#openFieldMap span{font-size:.8rem;font-weight:500}
+#openFieldMap svg:last-child{transform:rotate(-90deg);width:16px}
 .jobLinks button,#startPoint{border:1px solid #bfd6fa;background:#f2f7ff;flex:1;gap:5px;min-height:46px}
 .jobLinks span{background:#dfeaff;padding:1px 6px;border-radius:20px;font-size:.78rem}
 .offline{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;color:#43607e;font-size:.81rem;line-height:1.55;margin-bottom:4px}
@@ -138,6 +141,30 @@ footer svg.icon{width:17px;height:17px;margin-top:2px}
 .manual button{min-width:78px;height:50px}
 dialog{width:min(92vw,510px);max-height:86dvh;color:inherit;border:none;margin:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#071d40a6}
+#fieldMap{width:min(96vw,700px);max-width:100vw;max-height:98dvh;padding:10px 14px max(14px,env(safe-area-inset-bottom));border-radius:16px}
+#fieldMap .heading{margin:0 0 3px}
+#fieldJob{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#345678;font-size:.88rem;margin-bottom:6px}
+#fieldPoint{height:46px;background:#f6faff;font-weight:600}
+.atlas{position:relative;height:clamp(220px,calc(95dvh - 330px),570px);margin:10px 0;overflow:hidden;border-radius:12px;background:#ecf1f5}
+#atlas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#atlas:active{cursor:grabbing}
+.atlas a{position:absolute;bottom:0;right:0;font-size:.73rem;background:#fffffff2;padding:3px 7px;color:#123b62}
+.zoom{position:absolute;top:10px;right:10px;background:white;border-radius:10px;box-shadow:0 2px 10px #0b214030}
+.zoom button{width:44px;font-size:1.3rem;color:#123b62}
+.zoom button+button{border-top:1px solid var(--line)}
+#centerGPS{position:absolute;bottom:35px;right:10px;width:44px;background:white;box-shadow:0 2px 10px #0b214030}
+#retryTiles{min-width:48px;font-size:.8rem}
+#tileMode:disabled{opacity:1}
+.mapActions,.mapSave{display:flex;gap:9px;align-items:center}
+.mapActions button,#tileMode{border:1px solid #b7d1f6;padding:0 12px;background:#f3f8ff}
+#gps{flex:1;background:var(--blue);border-color:var(--blue);color:white}
+#gps[aria-pressed=true]{background:#174270}
+#gpsInfo{font-size:.85rem;margin:8px 0;color:#23496e;overflow-wrap:anywhere}
+.mapSave{justify-content:space-between;font-size:.82rem;border-top:1px solid var(--line);padding-top:5px}
+#tileState[data-saved=yes]{color:#096555;font-weight:600}
+#tileMode{white-space:nowrap;font-size:.8rem;padding:0 9px}
+#tileMode[aria-pressed=true]{background:#dff6ef;border-color:#80c3ad;color:#07604c}
+.mapTip{font-size:.74rem;color:var(--muted);margin-top:5px}
 dialog .heading{margin-bottom:12px}
 dialog .heading button{width:44px;color:var(--muted);margin-right:-10px}
 dialog h3{font-size:1.05rem;margin:18px 0 8px}
@@ -172,7 +199,7 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 .tools{gap:9px}.number output{font-size:1.42rem}.brand{font-size:1rem}
 }
 </style>
-<meta name="app-revision" content="417a983e18216dbafd496ba4b05022a99e13109f"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
+<meta name="app-revision" content="3cbcd622d1563897824870f674f679723a1f8f9d"><meta name="referrer" content="no-referrer"><link rel="canonical" href="https://ksokuryou113-cmd.github.io/drtk2/"></head><body>
 <header><svg class="chart" viewBox="0 0 1000 280" aria-hidden="true" fill="none">
   <defs>
     <pattern id="net" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 50V0H50" stroke="#90cafa" opacity=".18"/><path d="M0 4V0H4M46 0H50V4M0 46V50H4M46 50H50V46" stroke="#a4dbff" opacity=".54"/></pattern>
@@ -207,6 +234,7 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <div class="jobTop"><label for="job"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>現場</label><button type="button" id="editJob">現場を編集</button><button type="button" id="newJob">＋ 現場を追加</button></div>
 <div class="select jobSelect"><select id="job"></select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
 <div class="jobLinks"><button type="button" data-open="points"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>登録点<span id="count">0</span></button><button type="button" data-open="savedResults"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>保存結果<span id="resultCount">0</span></button></div>
+<button type="button" id="openFieldMap"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>現場地図<span>登録点と現在地</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
 <div class="offline"><span id="gridState" role="status">全国データを確認中…</span>
 <button id="retryGrid" type="button" hidden>再試行</button>
 <a href="https://ksokuryou113-cmd.github.io/drtk2/" id="offlineLink" hidden>オフライン版を開く</a></div>
@@ -293,6 +321,9 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <h3>変換して送信機に転記する</h3>
 <p>「変換する」を押し、地図のピンや中心が現場と一致するか確認します。各数値の横のボタンで、単位を除いた数値だけをコピーできます。緯度・経度は十進度です。</p>
 <h3>測点の地図とナビ</h3>
+<p>「現場地図」では、選択した現場の登録点をまとめて表示できます。出発前に通信できる場所で地図を開き、必要な範囲と縮尺ごとに「表示範囲を保存済み」を確認してください。登録点の選択、ドラッグ、ピンチ、＋と−で移動・拡大できます。地図の保存状態は「全国版 オフライン準備完了」とは別です。</p>
+<p>背景は<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noreferrer">国土地理院の標準地図</a>です。表示範囲に対応する地図画像を読み込み、このブラウザに保存します。「保存分のみ」で未通信の状態を試せます。灰色の方眼は未保存の範囲です。ブラウザの空き容量などにより消える場合があります。</p>
+<p>「現在地を表示」でスマホの位置情報を許可すると、現在地と精度の目安を表示します。現在地の取得中は自動で地図の通信を止めます。現在地の履歴は保存しません。現在地は現場を探す目安です。測量には測量機器を使用してください。</p>
 <p>計算直後や保存結果を開いたときに、Googleマップで測点を表示したり、地理院地図で地形を確認したりできます。地図やナビのボタンを押すと、表示中の緯度・経度を選んだサービスに渡します。</p>
 <p>「測点までのナビを開始」はGoogleマップで現在地から測点への車の経路を開きます。端末の位置情報設定や利用環境によっては経路のプレビューが表示されます。山間部では車で進める範囲と測点の位置を分けて確認してください。</p>
 <p>決定標高 ＝ 入力標高 ＋ ポール高 ＋ ジオイド高。基準面補正量は加算しません。</p>
@@ -300,13 +331,28 @@ footer.wrap{padding:17px 6px 26px}.field{width:71%}.breakdown{margin-bottom:15px
 <p>参考サイトと同じく、Phantom 4 RTKでポール高を別入力しない場合の「海抜」欄を想定しています。機器の設定を確認し、ポール高の二重加算にご注意ください。</p>
 <p><a href="https://3d-survey.net/p4rxyz" target="_blank" rel="noreferrer">参考サイト</a>　<a href="https://vldb.gsi.go.jp/sokuchi/surveycalc/api_help.html" target="_blank" rel="noreferrer">国土地理院 測量計算API</a></p>
 <h3>第1〜19系でオフライン計算する</h3>
-<p>現場に出る前に通信できる場所で<a href="https://ksokuryou113-cmd.github.io/drtk2/">GitHub版</a>を開き、「全国版 オフライン準備完了」を確認してください。両モデルをまとめて保存します（約3.9 MB）。次回も同じブラウザ・同じURLで開いてください。地図・ナビは別サービスです。圏外での利用にはGoogleマップ側でも事前に地図の保存が必要です。</p>
+<p>現場に出る前に通信できる場所で<a href="https://ksokuryou113-cmd.github.io/drtk2/">GitHub版</a>を開き、「全国版 オフライン準備完了」を確認してください。両モデルをまとめて保存します（約3.9 MB）。次回も同じブラウザ・同じURLで開いてください。外部のGoogleマップを圏外で使う場合はGoogleマップ側でも地図の保存が必要です。</p>
 <p>緯度1分・経度1.5分の格子の四隅から双一次補間します。JGD2011の沖ノ鳥島（第18系）・南鳥島（第19系）・硫黄島周辺や一部の海域など、格子がない地点では確認済みの同じモデルのジオイド高を手入力してください。測地系は自動で切り替わりません。</p>
 <h3>出典とライセンス</h3>
 <p>国土地理院の測量成果を基にした<a href="https://cdn.proj.org/jp_gsi_README.txt" rel="noreferrer" target="_blank">OSGeo PROJ-data</a>の全国格子を0.0001 m単位の整数に変換し、差分圧縮して収録しています。<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">CC BY 4.0</a>。以下は配布元の使用承認番号です。</p>
 <p>JGD2011　日本のジオイド2011 Ver.2.1（R 2JHs 501）。Ver.2.2で追加された硫黄島周辺は対象外です。<br>JGD2024　ジオイド2024日本とその周辺（R 7JHs 5）。</p>
 <h3>通信と保存</h3>
 <p>国土地理院の2011年版APIは期間限定です。取得できない場合は同じモデルのジオイド高を手入力できます。サイトデータを消去すると登録点・保存結果・履歴・オフライン用データが消えます。</p>
+</dialog>
+<dialog id="fieldMap" aria-labelledby="fieldTitle">
+<div class="heading"><h2 id="fieldTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>現場地図</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div id="fieldJob"></div>
+<div class="select"><select id="fieldPoint" aria-label="地図で見る登録点"></select><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+<div class="atlas">
+<canvas id="atlas" tabindex="0" aria-label="現場地図。矢印で移動、プラスとマイナスで拡大縮小"></canvas>
+<button id="centerGPS" aria-label="現在地を中央に表示" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5m-3 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></button>
+<div class="zoom"><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button></div>
+<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noreferrer">出典：国土地理院</a>
+</div>
+<div class="mapActions"><button id="gps"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v5m0 10v5M2 12h5m10 0h5m-3 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span id="gpsText">現在地を表示</span></button><button id="fitMap">全体表示</button></div>
+<div id="gpsInfo" role="status"></div>
+<div class="mapSave"><span id="tileState" role="status"></span><button id="retryTiles" hidden>再試行</button><button id="tileMode" aria-pressed="false">保存分のみ</button></div>
+<div class="mapTip">表示した範囲・縮尺を自動保存。灰色は未保存です。<br>スマホの現在地は目安です。測量用の精度はありません。</div>
 </dialog>
 <dialog id="points" aria-labelledby="pointsTitle">
 <div class="heading"><h2 id="pointsTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg>登録点</h2><button aria-label="閉じる" data-close><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
@@ -466,6 +512,311 @@ async function loadJapan(){
     }catch{}
   }
   return {grids,saved:false};
+}
+function openAtlas($,job,items,selected){
+  const dialog=$('fieldMap'),canvas=$('atlas'),ctx=canvas.getContext('2d'),picker=$('fieldPoint');
+  const rad=Math.PI/180,world=40075016.686;
+  // Normalized Web Mercator, shared by the background, survey points and GPS fix.
+  function project(lat,lon){
+    return {x:(lon+180)/360,y:(1-Math.asinh(Math.tan(lat*rad))/Math.PI)/2,lat,lon};
+  }
+  function distance(a,b){
+    const h=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;
+    const m=12742000*Math.asin(Math.sqrt(Math.min(h,1)));
+    return m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
+  }
+  const pins=items.map(({name,datum,fields})=>{
+    const {lat,lon}=convert(...fields);
+    return {...project(lat,lon),name,datum};
+  });
+  $('fieldJob').textContent=job+'　・　登録点 '+pins.length+' 点';
+  picker.replaceChildren(new Option('すべての登録点（'+pins.length+'点）','-1'));
+  pins.forEach((p,i)=>picker.add(new Option(p.name+'　'+p.datum,String(i))));
+  picker.value=String(selected);
+  let cx,cy,z=17,w,h,fix=null,watch=null,ended=false,seq=0,timer,ageTimer;
+  let offlineOnly=false,tiles=new Map(),controller=null,session=0;
+  let gpsMessage='';
+  const size=()=>256*2**z;
+  const px=p=>[w/2+(p.x-cx)*size(),h/2+(p.y-cy)*size()];
+  const mpp=()=>world/size()/Math.cosh(Math.PI*(1-2*cy));
+  const cacheName='drtk2-field-std-v1';
+  const cacheReady=(async()=>{try{return await caches.open(cacheName)}catch{return null}})();
+  const url=(level,x,y)=>'https://cyberjapandata.gsi.go.jp/xyz/std/'+level+'/'+x+'/'+y+'.png';
+  function layout(){
+    const d=Math.min(2,window.devicePixelRatio||1);
+    w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight);
+    canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+    ctx.setTransform(d,0,0,d,0,0);
+  }
+  function fit(all){
+    const chosen=all||selected<0?pins:[pins[selected]];
+    let left=1,right=0,top=1,bottom=0;
+    for(const p of fix&&all?[...chosen,fix]:chosen){
+      left=Math.min(left,p.x);right=Math.max(right,p.x);
+      top=Math.min(top,p.y);bottom=Math.max(bottom,p.y);
+    }
+    cx=(left+right)/2;cy=(top+bottom)/2;
+    z=17;
+    while(z>5&&((right-left)*size()>w-104||(bottom-top)*size()>h-100))z--;
+    refresh();
+  }
+  function draw(){
+    if(ended)return;
+    ctx.fillStyle='#e8edf2';ctx.fillRect(0,0,w,h);
+    const unit=64;
+    ctx.fillStyle='#cdd8e1';
+    for(let x=(w/2-cx*size())%unit;x<w;x+=unit)ctx.fillRect(x,0,1,h);
+    for(let y=(h/2-cy*size())%unit;y<h;y+=unit)ctx.fillRect(0,y,w,1);
+    for(const {image,x,y,level} of [...tiles.values()].sort((a,b)=>a.level-b.level)){
+      const tile=size()/2**level,tx=w/2+x*tile-cx*size(),ty=h/2+y*tile-cy*size();
+      ctx.drawImage(image,Math.round(tx),Math.round(ty),tile,tile);
+    }
+    function dot(x,y,r,color,border){
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle=border;ctx.stroke();
+    }
+    if(fix){
+      const [x,y]=px(fix);
+      dot(x,y,Math.min(fix.accuracy/mpp(),1e6),'#126cf324','#1364dc80');
+    }
+    const labels=[];
+    function marker(p,active){
+      const [x,y]=px(p);
+      if(x<0||y<0||x>w||y>h)return;
+      const color=active?'#a71b37':'#c73a18';
+      dot(x,y,active?9:7,color,'white');
+      if(active)dot(x,y,2,'white','white');
+      ctx.font='bold 13px sans-serif';
+      const name=p.name.length>14?p.name.slice(0,13)+'…':p.name;
+      const width=Math.min(w-8,Math.ceil(ctx.measureText(name).width)+14);
+      const l=Math.min(w-width-3,Math.max(3,x-width/2)),t=y<36?y+12:y-35;
+      if(!active&&labels.some(b=>l<b.r&&l+width>b.l&&t<b.b&&t+22>b.t))return;
+      if(labels.length>80&&!active)return;
+      labels.push({l,t,r:l+width,b:t+22});
+      ctx.fillStyle=active?color:'#fffffff2';ctx.fillRect(l,t,width,21);
+      ctx.fillStyle=active?'white':'#84260f';ctx.fillText(name,l+7,t+15,width-14);
+    }
+    pins.forEach((p,i)=>{if(i!==selected)marker(p,false)});
+    if(selected>=0)marker(pins[selected],true);
+    if(fix){
+      const [x,y]=px(fix);
+      dot(x,y,6,'#0965eb','white');
+    }
+    const meters=mpp()*80,base=10**Math.floor(Math.log10(meters));
+    const step=base*(meters/base>=5?5:meters/base>=2?2:1),length=step/mpp();
+    ctx.fillStyle='#fffffff2';ctx.fillRect(7,h-32,length+14,26);
+    ctx.fillStyle='#163854';ctx.font='bold 11px sans-serif';
+    ctx.fillText(step>=1000?step/1000+' km':step+' m',13,h-17);
+    ctx.fillRect(13,h-13,length,2);
+    ctx.fillRect(13,h-16,2,5);ctx.fillRect(11+length,h-16,2,5);
+  }
+  function status(text,saved=false){
+    $('tileState').textContent=text;$('tileState').dataset.saved=saved?'yes':'no';
+  }
+  async function readImage(response){
+    if(!response?.ok||!response.headers.get('content-type')?.startsWith('image/png'))throw Error('No image');
+    const blob=await response.blob(),object=URL.createObjectURL(blob);
+    try{
+      const image=new Image();image.src=object;await image.decode();
+      if(image.naturalWidth!==256||image.naturalHeight!==256)throw Error('Bad tile');
+      return {image,blob};
+    }finally{URL.revokeObjectURL(object)}
+  }
+  async function loadView(id,signal){
+    const level=Math.min(z,18),tile=size()/2**level;
+    const x0=cx*2**level-w/2/tile,y0=cy*2**level-h/2/tile;
+    const queue=[],next=new Map();
+    for(let x=Math.floor(x0);x<Math.ceil(x0+w/tile);x++)
+      for(let y=Math.floor(y0);y<Math.ceil(y0+h/tile);y++)queue.push({x,y,level});
+    const count=queue.length,cache=await cacheReady;
+    let stored=0,shown=0;
+    const current=()=>!ended&&seq===id;
+    const online=!offlineOnly&&navigator.onLine!==false;
+    async function work(){
+      while(current()&&queue.length){
+        const coord=queue.shift(),key=url(level,coord.x,coord.y);
+        let data;
+        if(cache){
+          try{data=await readImage(await cache.match(key));stored++}catch{}
+        }
+        if(!data&&online&&current()){
+          try{
+            data=await readImage(await fetch(key,{signal,credentials:'omit',referrerPolicy:'no-referrer'}));
+            if(cache&&current()){
+              await cache.put(key,new Response(data.blob));
+              if(await cache.match(key))stored++;
+            }
+          }catch{}
+        }
+        if(!current())return;
+        if(data){
+          const entry={...coord,image:data.image};
+          next.set(key,entry);tiles.set(key,entry);shown++;
+        }else if(cache){
+          // Overzoom a previously viewed parent if a detailed tile is missing.
+          for(let up=1;up<=Math.min(6,level-5)&&current();up++){
+            const x=Math.floor(coord.x/2**up),y=Math.floor(coord.y/2**up),parent=url(level-up,x,y);
+            if(next.has(parent))break;
+            try{
+              const {image}=await readImage(await cache.match(parent));
+              if(!current())return;
+              const entry={image,x,y,level:level-up};
+              next.set(parent,entry);tiles.set(parent,entry);break;
+            }catch{}
+          }
+        }
+        if(current())draw();
+      }
+    }
+    const limit=setTimeout(()=>{if(current())controller.abort()},20000);
+    try{await Promise.all([work(),work(),work()])}finally{clearTimeout(limit)}
+    if(!current())return;
+    tiles=next;draw();
+    if(stored===count)status('✓ 表示範囲を保存済み',true);
+    else if(shown>stored)status('保存に失敗・空き容量を確認');
+    else if(shown||tiles.size)status('一部未保存・広域図で補完または方眼');
+    else status(online?'地図未取得・再試行してください':'この範囲・縮尺は未保存');
+    $('retryTiles').hidden=!online||stored===count;
+  }
+  function info(){
+    let text=gpsMessage;
+    if(fix){
+      const [x,y]=px(fix),outside=x<0||x>w||y<0||y>h;
+      text='● 現在地　精度の目安 ±'+Math.ceil(fix.accuracy)+' m';
+      if(selected>=0||pins.length===1)text+='　測点まで約 '+distance(fix,pins[Math.max(0,selected)]);
+      if(outside)text+='（画面外）';
+    }
+    $('gpsInfo').textContent=text||'赤い点をタップして測点を選択';
+    $('gpsText').textContent=watch===null?'現在地を表示':'現在地を停止';
+    $('gps').setAttribute('aria-pressed',String(watch!==null));
+    $('centerGPS').hidden=!fix;
+    $('tileMode').setAttribute('aria-pressed',String(offlineOnly));
+    $('tileMode').textContent=watch!==null?'保存分のみ':offlineOnly?'通信を再開':'保存分のみ';
+    $('tileMode').disabled=watch!==null;
+  }
+  function refresh(){
+    clearTimeout(timer);controller?.abort();const id=++seq;
+    cx=Math.max(0,Math.min(1,cx));cy=Math.max(0,Math.min(1,cy));
+    $('zoomIn').disabled=z>=21;$('zoomOut').disabled=z<=5;
+    $('retryTiles').hidden=true;status('地図を確認中…');
+    info();draw();
+    timer=setTimeout(()=>{
+      controller=new AbortController();
+      loadView(id,controller.signal).catch(()=>{if(id===seq)status('地図を読み込めません')});
+    },200);
+  }
+  function select(i){
+    selected=i;picker.value=String(i);
+    if(i<0){fit(false);return}
+    cx=pins[i].x;cy=pins[i].y;z=Math.max(z,17);refresh();
+  }
+  function zoom(delta,x=w/2,y=h/2){
+    const prev=size();z=Math.min(21,Math.max(5,z+delta));
+    cx+=(x-w/2)*(1/prev-1/size());cy+=(y-h/2)*(1/prev-1/size());
+    refresh();
+  }
+  const fingers=new Map();
+  let tap=null,span=0;
+  const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    tap=fingers.size===1?[e.clientX,e.clientY]:null;
+    if(fingers.size===2)span=gap();
+  };
+  canvas.onpointermove=e=>{
+    const old=fingers.get(e.pointerId);if(!old)return;
+    if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<5)return;
+    tap=null;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size===2){
+      const d=gap();
+      if(span>0&&(d>span*1.45||d<span/1.45)){
+        const [a,b]=[...fingers.values()],r=canvas.getBoundingClientRect();
+        zoom(d>span?1:-1,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);span=d;
+      }
+    }else if(fingers.size===1){
+      cx+=(old.x-e.clientX)/size();cy+=(old.y-e.clientY)/size();refresh();
+    }
+  };
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{fingers.delete(e.pointerId);tap=null};
+  canvas.onpointerup=e=>{
+    fingers.delete(e.pointerId);
+    if(!tap)return;
+    tap=null;
+    const r=canvas.getBoundingClientRect();
+    let hit=-1,best=24;
+    pins.forEach((p,i)=>{
+      const [x,y]=px(p),d=Math.hypot(e.clientX-r.left-x,e.clientY-r.top-y);
+      if(d<best){hit=i;best=d}
+    });
+    if(hit>=0)select(hit);
+  };
+  canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1:-1,e.offsetX,e.offsetY)};
+  canvas.onkeydown=e=>{
+    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(dir){e.preventDefault();cx+=dir[0]*90/size();cy+=dir[1]*90/size();refresh()}
+    if(e.key==='+'||e.key==='-')zoom(e.key==='+'?1:-1);
+  };
+  function stop(message=''){
+    session++;clearTimeout(ageTimer);
+    if(watch!==null)navigator.geolocation.clearWatch(watch);
+    watch=null;fix=null;gpsMessage=message;
+    if(!ended){draw();info()}
+  }
+  $('gps').onclick=()=>{
+    if(watch!==null){stop('現在地を停止しました。背景は保存分のみ表示中です。');return}
+    const geo=navigator.geolocation;
+    if(!geo){stop('位置情報が利用できません。ブラウザの設定をご確認ください。');return}
+    const attempt=++session;
+    let first=true;
+    offlineOnly=true;gpsMessage='位置情報を取得中…';
+    try{
+      watch=geo.watchPosition(({coords,timestamp})=>{
+        if(ended||session!==attempt)return;
+        const {latitude:lat,longitude:lon,accuracy}=coords;
+        const remaining=30000-(Date.now()-timestamp);
+        if(![lat,lon,accuracy,remaining].every(Number.isFinite)||remaining<=0||Math.abs(lat)>85||Math.abs(lon)>180||accuracy<0)return;
+        fix={...project(lat,lon),accuracy};
+        clearTimeout(ageTimer);
+        ageTimer=setTimeout(()=>{
+          if(ended||attempt!==session)return;
+          fix=null;gpsMessage='現在地を再取得中…';draw();info();
+        },remaining);
+        if(first){
+          first=false;
+          const [x,y]=px(fix);
+          if(x<15||x>w-15||y<15||y>h-15){fit(true);return}
+        }
+        draw();info();
+      },err=>{
+        if(ended||session!==attempt)return;
+        stop(err.code===1?'端末とブラウザで位置情報を許可してください。':'現在地を取得できません。空の開けた場所で再試行してください。');
+      },{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
+      refresh();
+    }catch{stop('位置情報の設定を確認してください。')}
+  };
+  $('centerGPS').onclick=()=>{if(fix){cx=fix.x;cy=fix.y;z=Math.max(z,17);refresh()}};
+  $('fitMap').onclick=()=>fit(true);
+  $('zoomIn').onclick=()=>zoom(1);
+  $('zoomOut').onclick=()=>zoom(-1);
+  picker.onchange=()=>select(+picker.value);
+  $('tileMode').onclick=()=>{
+    if(watch!==null)return;
+    offlineOnly=!offlineOnly;
+    if(!offlineOnly&&gpsMessage){gpsMessage='';fit(false)}else refresh();
+  };
+  $('retryTiles').onclick=refresh;
+  const observer=new ResizeObserver(()=>{if(!ended&&(canvas.clientWidth!==w||canvas.clientHeight!==h)){layout();refresh()}});
+  const update=()=>{if(!ended)refresh()};
+  dialog.onclose=()=>{
+    ended=true;seq++;stop();clearTimeout(timer);controller?.abort();observer.disconnect();
+    window.removeEventListener('online',update);window.removeEventListener('offline',update);
+    tiles.clear();canvas.width=1;picker.replaceChildren();
+    $('gpsInfo').textContent='';
+  };
+  dialog.showModal();layout();fit(false);observer.observe(canvas);
+  window.addEventListener('online',update);window.addEventListener('offline',update);
 }
 (function app(grid){
   const $=id=>document.getElementById(id);
@@ -968,6 +1319,12 @@ async function loadJapan(){
   function stored(){
     return pointArray(read(scoped(pointKey),[]));
   }
+  $('openFieldMap').onclick=()=>{
+    let points;
+    try{points=stored()}catch{toast('登録点を読み込めません。');return}
+    if(!points.length){toast('この現場に測点を登録してから開いてください');return}
+    openAtlas($,current.name,points,points.findIndex(p=>pointValue(p)===selectedPoint));
+  };
   function writePoints(items){
     localStorage.setItem(scoped(pointKey),JSON.stringify(items));
     refreshPicker(items);

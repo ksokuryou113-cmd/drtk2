@@ -1,5 +1,5 @@
 // Cache only the public calculator at this project's own GitHub Pages scope.
-const version='417a983e18216dbafd496ba4b05022a99e13109f';
+const version='3cbcd622d1563897824870f674f679723a1f8f9d';
 const prefix='drtk2-national-app-';
 const cacheName=prefix+version;
 const home=self.registration.scope;
